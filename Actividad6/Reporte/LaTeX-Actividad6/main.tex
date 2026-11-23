@@ -17,7 +17,7 @@
 \usepackage{subcaption}
 \usepackage[hidelinks]{hyperref}
 \usepackage{titlesec}
-\usepackage[section,above]{placeins} 
+\usepackage[section,above]{placeins}
 
 \graphicspath{{figuras/}}
 \renewcommand{\topfraction}{0.9}
@@ -272,9 +272,9 @@ Se obtuvieron 9 páginas HTML y una hoja de estilos. A continuación se muestran
 % =====================================================
 \section{Conclusiones}
 
-En general, se cumplieron con los cuatro objetivos planteados. Partimos de un diagrama UML que separa con claridad dos partes del sistema: por un lado el dominio turístico (participantes, guías, avatares, roles, zonas y recorridos) y por otro la infraestructura distribuida (zonas geográficas, servidores, sesiones y acciones). Con ese diagrama como base derivamos cinco formularios ABMC y tres páginas de interacción, todas hechas en HTML y CSS con una sola hoja de estilos.
+En general, se cumplieron los cuatro objetivos planteados. Partimos de un diagrama UML que separa con claridad dos partes del sistema: por un lado el dominio turístico (participantes, guías, avatares, roles, zonas y recorridos) y por otro la infraestructura distribuida (zonas geográficas, servidores, sesiones y acciones). Con ese diagrama como base derivamos cinco formularios ABMC y tres páginas de interacción, todas hechas en HTML y CSS con una sola hoja de estilos.
 
-Lo que más nos dejó este trabajo fue entender que, en un sistema distribuido, la interfaz no debe esconder la distribución. Mostrarle al usuario el servidor al que está conectado, la latencia o un aviso de ``reconectando'' le da confianza justo cuando la red falla. También nos sorprendió lo que se puede hacer hoy solo con CSS: con variables, Grid, \cod{conic-gradient} y \cod{:target} logramos gráficos y diálogos sin escribir una línea de JavaScript.
+Mediante esta actividad logramos entender que, en un sistema distribuido, la interfaz no debe esconder la distribución. Mostrarle al usuario el servidor al que está conectado, la latencia o un aviso de ``reconectando'' le da confianza justo cuando la red falla. También nos sorprendió lo que se puede hacer hoy solo con CSS: con variables, Grid, \cod{conic-gradient} y \cod{:target} logramos gráficos y diálogos sin escribir una línea de JavaScript.
 
 Hay varias cosas que nos gustaría llevar más lejos. La primera es conectar las páginas a servicios REST y WebSocket por región y replicar las acciones entre servidores con relojes lógicos. Después, generar las estadísticas a partir de datos reales en lugar de datos de ejemplo. Por último, agregar narración en lengua de señas y hacer pruebas de usabilidad con turistas y guías del INAH.
 
