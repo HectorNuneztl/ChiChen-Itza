@@ -6,11 +6,11 @@ Sistemas Distribuidos(LIS-4052)
 Profesor: Dr. José Luis Zechinelli Martini
 
 **Equipo:**
-- Axel Iván Arroyo Lara
-- Emiliano Saucedo Tavitas
-- Emilio Iván Jiménez López
-- Noel Rincón Anaya
-- Héctor Jesús Nuñez Tecpanecatl
+- Axel Iván Arroyo Lara  181763
+- Emiliano Saucedo Tavitas  178574
+- Emilio Iván Jiménez López  179543
+- Noel Rincón Anaya  181233
+- Héctor Jesús Nuñez Tecpanecatl  181444
 
 ## Estructura
 - `index.html` – Inicio y catálogo de recorridos
