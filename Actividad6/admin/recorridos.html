@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestión de recorridos programados.">
+  <title>Recorridos · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">
+        <svg class="marca-icono" viewBox="0 0 40 40" aria-hidden="true">
+  <rect x="2" y="30" width="36" height="6" fill="#c8862a"/><rect x="6" y="24" width="28" height="6" fill="#d99a3e"/>
+  <rect x="10" y="18" width="20" height="6" fill="#e6b060"/><rect x="14" y="12" width="12" height="6" fill="#f0c47e"/>
+  <rect x="16" y="6" width="8" height="6" fill="#f8e7c9"/><rect x="18" y="12" width="4" height="24" fill="#5b4630" opacity=".55"/>
+</svg>
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="../unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="../recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="../estadisticas.html">Estadísticas</a></li>
+          <li><a href="../admin/participantes.html" aria-current="page">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor admin">
+      <aside class="admin-lateral" aria-label="Menú de administración">
+        <h2>Administración</h2>
+        <ul>
+          <li><a href="participantes.html">Participantes y guías</a></li>
+          <li><a href="avatares.html">Avatares y roles</a></li>
+          <li><a href="zonas.html">Zonas</a></li>
+          <li><a href="recorridos.html" aria-current="page">Recorridos</a></li>
+          <li><a href="servidores.html">Servidores</a></li>
+        </ul>
+      </aside>
+      <div>
+        <h1>Recorridos</h1>
+        <nav class="pestanas" aria-label="Operaciones">
+          <a href="#formulario" class="activa">Alta / Modificación</a>
+          <a href="#consulta">Consulta</a>
+          <a href="#baja">Baja</a>
+        </nav>
+        <form class="formulario tarjeta seccion" id="formulario" action="#" method="post">
+          <h2>Programar / editar recorrido</h2>
+          <fieldset>
+            <legend>Datos del recorrido</legend>
+            <div class="campos">
+              <div class="campo"><label for="r-nombre">Nombre <span class="requerido">*</span></label><input id="r-nombre" type="text" required value="La Gran Plaza y El Castillo"></div>
+              <div class="campo"><label for="r-tipo">Tipo <span class="requerido">*</span></label><select id="r-tipo"><option selected>Grupal con guía</option><option>Individual (audioguía)</option></select></div>
+              <div class="campo"><label for="r-guia">Guía asignado</label><select id="r-guia"><option selected>Itzel Canché</option><option>Daniel Pech</option><option>Sofía May</option></select></div>
+              <div class="campo"><label for="r-idioma">Idioma</label><select id="r-idioma"><option selected>Español</option><option>English</option></select></div>
+              <div class="campo"><label for="r-fecha">Fecha <span class="requerido">*</span></label><input id="r-fecha" type="date" value="2026-11-22" required></div>
+              <div class="campo"><label for="r-hora">Hora de inicio <span class="requerido">*</span></label><input id="r-hora" type="time" value="19:00" required></div>
+              <div class="campo"><label for="r-dur">Duración (min)</label><input id="r-dur" type="number" min="15" max="180" value="60"></div>
+              <div class="campo"><label for="r-cupo">Cupo máximo</label><input id="r-cupo" type="number" min="1" max="40" value="20"></div>
+              <div class="campo campo-completo"><label for="r-zonas">Zonas del itinerario (en orden)</label>
+                <select id="r-zonas" multiple size="5"><option selected>Gran Juego de Pelota</option><option selected>El Castillo (Kukulkán)</option><option selected>Templo de los Guerreros</option><option selected>Grupo de las Mil Columnas</option><option>Cenote Sagrado</option></select>
+                <span class="ayuda">Usa Ctrl/Cmd para seleccionar varias.</span></div>
+            </div>
+          </fieldset>
+          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar recorrido</button></div>
+        </form>
+
+        <section id="consulta" class="seccion">
+          <h2>Consulta de recorridos</h2>
+          <form class="filtros" action="#">
+            <div class="campo"><label for="fr-fecha">Desde</label><input id="fr-fecha" type="date" value="2026-11-22"></div>
+            <div class="campo"><label for="fr-estado">Estado</label><select id="fr-estado"><option>Todos</option><option>Programado</option><option>En curso</option><option>Finalizado</option></select></div>
+            <button class="btn btn-primario" type="submit">Filtrar</button>
+          </form>
+          <div class="tabla-envoltura">
+            <table>
+              <thead><tr><th scope="col">ID</th><th scope="col">Recorrido</th><th scope="col">Guía</th><th scope="col">Fecha</th><th scope="col">Inscritos</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+              <tbody>
+                <tr><td>REC-0881</td><td>La Gran Plaza y El Castillo</td><td>Itzel Canché</td><td>22/11 19:00</td><td>12/20</td><td><span class="etiqueta etiqueta-ok">En curso</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>REC-0882</td><td>Juego de Pelota y Tzompantli</td><td>Daniel Pech</td><td>23/11 10:00</td><td>12/15</td><td><span class="etiqueta">Programado</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>REC-0885</td><td>Observatorio El Caracol</td><td>Sofía May</td><td>28/11 20:30</td><td>7/25</td><td><span class="etiqueta">Programado</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>REC-0870</td><td>Cenote Sagrado (investigación)</td><td>Luis Tun</td><td>18/11 09:00</td><td>6/8</td><td><span class="etiqueta etiqueta-off">Finalizado</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+    <div class="modal" id="baja" role="dialog" aria-modal="true" aria-labelledby="t-baja">
+      <div class="modal-caja">
+        <h2 id="t-baja">Dar de baja recorrido</h2>
+        <p>Vas a eliminar <strong>REC-0885 · Observatorio El Caracol</strong>. Esta acción se replica en todos los servidores y no se puede deshacer.</p>
+        <div class="campo" style="margin-bottom:1rem"><label for="motivo">Motivo de la baja</label>
+          <select id="motivo"><option>Solicitud del usuario</option><option>Información duplicada</option><option>Incumplimiento del reglamento</option><option>Otro</option></select></div>
+        <div class="acciones-form">
+          <a class="btn btn-secundario" href="#">Cancelar</a>
+          <a class="btn btn-peligro" href="#">Confirmar baja</a>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="../index.html#accesibilidad">Accesibilidad</a> · <a href="../index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

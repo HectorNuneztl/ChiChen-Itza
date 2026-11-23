@@ -1,0 +1,381 @@
+/* ==========================================================
+   Chichén Itzá · Recorridos Virtuales
+   Hoja de estilos principal
+   LIS-4052 Sistemas Distribuidos · Noel Rincón Anaya (181233)
+   ========================================================== */
+
+/* ---------- 1. Variables de diseño ---------- */
+:root {
+  --piedra-50:  #faf7f1;
+  --piedra-100: #f1ebdf;
+  --piedra-200: #e2d8c4;
+  --piedra-400: #b9a888;
+  --tierra-700: #5b4630;
+  --tierra-900: #2e2418;
+  --selva-600:  #2f6b4f;
+  --selva-700:  #24563f;
+  --selva-100:  #dcefe5;
+  --ocre-500:   #c8862a;
+  --ocre-100:   #f8e7c9;
+  --jade-500:   #1f8a8a;
+  --rojo-600:   #b23a2e;
+  --rojo-100:   #f7dcd8;
+
+  --texto:       var(--tierra-900);
+  --texto-suave: #6a5a48;
+  --fondo:       var(--piedra-50);
+  --superficie:  #ffffff;
+  --borde:       var(--piedra-200);
+
+  --radio: 10px;
+  --sombra: 0 1px 2px rgba(46, 36, 24, .06), 0 4px 14px rgba(46, 36, 24, .07);
+  --fuente: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fuente-titulo: Georgia, "Times New Roman", serif;
+  --ancho-max: 1180px;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.55;
+}
+
+h1, h2, h3 { font-family: var(--fuente-titulo); line-height: 1.2; margin: 0 0 .5em; }
+h1 { font-size: 2.1rem; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+p  { margin: 0 0 1em; }
+a  { color: var(--selva-700); }
+a:hover { color: var(--ocre-500); }
+
+img, svg { max-width: 100%; display: block; }
+
+/* Enlace para saltar al contenido (accesibilidad con teclado) */
+.saltar {
+  position: absolute; left: -999px; top: 0;
+  background: var(--tierra-900); color: #fff; padding: .6rem 1rem; z-index: 100;
+}
+.saltar:focus { left: 1rem; }
+
+:focus-visible { outline: 3px solid var(--ocre-500); outline-offset: 2px; }
+
+.contenedor { width: 100%; max-width: var(--ancho-max); margin: 0 auto; padding: 0 1.25rem; }
+
+/* ---------- 3. Encabezado y navegación ---------- */
+.encabezado {
+  background: var(--tierra-900);
+  color: var(--piedra-100);
+  border-bottom: 4px solid var(--ocre-500);
+}
+.encabezado .contenedor {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; min-height: 64px; flex-wrap: wrap;
+}
+.marca {
+  display: flex; align-items: center; gap: .6rem;
+  color: #fff; text-decoration: none; font-family: var(--fuente-titulo); font-size: 1.15rem;
+}
+.marca:hover { color: #fff; }
+.marca-icono { width: 34px; height: 34px; }
+.marca small { display: block; font-family: var(--fuente); font-size: .72rem; color: var(--piedra-400); letter-spacing: .04em; }
+
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: .25rem; flex-wrap: wrap; }
+.nav a {
+  display: block; padding: .5rem .85rem; border-radius: 6px;
+  color: var(--piedra-100); text-decoration: none; font-size: .95rem;
+}
+.nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.nav a[aria-current="page"] { background: var(--ocre-500); color: var(--tierra-900); font-weight: 600; }
+
+/* ---------- 4. Héroe (página de inicio) ---------- */
+.heroe {
+  background:
+    linear-gradient(180deg, rgba(46,36,24,.0) 55%, rgba(46,36,24,.18) 100%),
+    linear-gradient(180deg, #f6d9a2 0%, #f2c27c 45%, #e8a85c 100%);
+  border-bottom: 1px solid var(--borde);
+  overflow: hidden;
+}
+.heroe .contenedor {
+  display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center;
+  padding-top: 3rem; padding-bottom: 0;
+}
+.heroe h1 { font-size: 2.6rem; color: var(--tierra-900); }
+.heroe p.lead { font-size: 1.15rem; color: var(--tierra-700); max-width: 34ch; }
+.heroe-ilustracion { align-self: end; }
+
+/* ---------- 5. Botones ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  padding: .65rem 1.2rem; border-radius: 8px; border: 2px solid transparent;
+  font: 600 .95rem var(--fuente); text-decoration: none; cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.btn-primario   { background: var(--selva-600); color: #fff; }
+.btn-primario:hover { background: var(--selva-700); color: #fff; }
+.btn-secundario { background: transparent; color: var(--tierra-900); border-color: var(--tierra-900); }
+.btn-secundario:hover { background: var(--tierra-900); color: #fff; }
+.btn-peligro    { background: var(--rojo-600); color: #fff; }
+.btn-peligro:hover { background: #8f2e24; color: #fff; }
+.btn-chico { padding: .35rem .7rem; font-size: .82rem; }
+.grupo-botones { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.25rem; }
+
+/* ---------- 6. Secciones y tarjetas ---------- */
+main { padding: 2rem 0 3rem; }
+.seccion { margin-bottom: 2.5rem; }
+.seccion-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.seccion-titulo p { margin: 0; color: var(--texto-suave); }
+
+.rejilla { display: grid; gap: 1.25rem; }
+.rejilla-3 { grid-template-columns: repeat(3, 1fr); }
+.rejilla-4 { grid-template-columns: repeat(4, 1fr); }
+.rejilla-2 { grid-template-columns: repeat(2, 1fr); }
+
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1.25rem;
+}
+.tarjeta h3 { margin-bottom: .35rem; }
+.tarjeta .meta { font-size: .85rem; color: var(--texto-suave); margin-bottom: .75rem; }
+
+.tarjeta-recorrido { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.tarjeta-recorrido .portada { height: 120px; }
+.tarjeta-recorrido .cuerpo { padding: 1rem 1.25rem 1.25rem; display: flex; flex-direction: column; flex: 1; }
+.tarjeta-recorrido .cuerpo .btn { margin-top: auto; align-self: flex-start; }
+.portada-1 { background: linear-gradient(135deg, #2f6b4f, #1f8a8a); }
+.portada-2 { background: linear-gradient(135deg, #c8862a, #b23a2e); }
+.portada-3 { background: linear-gradient(135deg, #5b4630, #c8862a); }
+
+/* Pasos (cómo funciona) */
+.pasos { counter-reset: paso; list-style: none; padding: 0; margin: 0; }
+.pasos li { counter-increment: paso; position: relative; padding-left: 3rem; margin-bottom: 1rem; }
+.pasos li::before {
+  content: counter(paso);
+  position: absolute; left: 0; top: 0;
+  width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  background: var(--ocre-100); color: var(--tierra-900); border: 2px solid var(--ocre-500);
+  display: grid; place-items: center; font-weight: 700;
+}
+
+/* ---------- 7. Etiquetas (badges) ---------- */
+.etiqueta {
+  display: inline-block; padding: .15rem .55rem; border-radius: 999px;
+  font-size: .75rem; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+  background: var(--piedra-100); color: var(--tierra-700); border: 1px solid var(--piedra-200);
+}
+.etiqueta-guia      { background: var(--ocre-100); color: #7a4f12; border-color: #e9c98f; }
+.etiqueta-visitante { background: var(--selva-100); color: var(--selva-700); border-color: #b5dcc7; }
+.etiqueta-arqueo    { background: #dcecf7; color: #1d4e6e; border-color: #b4d3ea; }
+.etiqueta-admin     { background: var(--rojo-100); color: #8f2e24; border-color: #ecb8b1; }
+.etiqueta-ok        { background: var(--selva-100); color: var(--selva-700); border-color: #b5dcc7; }
+.etiqueta-alerta    { background: var(--ocre-100); color: #7a4f12; border-color: #e9c98f; }
+.etiqueta-off       { background: #ececec; color: #555; border-color: #d4d4d4; }
+
+/* ---------- 8. Formularios ---------- */
+.formulario fieldset { border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem 1.25rem 1.25rem; margin: 0 0 1.25rem; }
+.formulario legend { font-weight: 700; padding: 0 .4rem; color: var(--tierra-700); }
+.campos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem 1.25rem; }
+.campo { display: flex; flex-direction: column; gap: .3rem; }
+.campo-completo { grid-column: 1 / -1; }
+.campo label { font-weight: 600; font-size: .9rem; }
+.campo .ayuda { font-size: .8rem; color: var(--texto-suave); }
+.requerido { color: var(--rojo-600); }
+
+input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+input[type="date"], input[type="time"], input[type="search"], input[type="url"], select, textarea {
+  font: inherit; color: var(--texto);
+  padding: .55rem .7rem; border: 1px solid var(--piedra-400); border-radius: 7px; background: #fff;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--selva-600); outline: 3px solid rgba(47,107,79,.2); }
+input:invalid:not(:placeholder-shown) { border-color: var(--rojo-600); }
+textarea { min-height: 90px; resize: vertical; }
+
+.opciones-radio { display: flex; flex-wrap: wrap; gap: .6rem; }
+.opcion-radio input { position: absolute; opacity: 0; }
+.opcion-radio label {
+  display: flex; flex-direction: column; align-items: center; gap: .3rem;
+  border: 2px solid var(--borde); border-radius: var(--radio); padding: .7rem .9rem; cursor: pointer;
+  background: #fff; min-width: 110px; font-weight: 600; font-size: .85rem;
+}
+.opcion-radio input:checked + label { border-color: var(--selva-600); background: var(--selva-100); }
+.opcion-radio input:focus-visible + label { outline: 3px solid var(--ocre-500); }
+
+.check { display: flex; gap: .5rem; align-items: flex-start; font-size: .9rem; }
+.check input { margin-top: .25rem; }
+
+.acciones-form { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; }
+
+/* Barra de búsqueda / filtros de consulta */
+.filtros { display: flex; gap: .75rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1rem; }
+.filtros .campo { min-width: 170px; flex: 1; }
+
+/* ---------- 9. Tablas ---------- */
+.tabla-envoltura { overflow-x: auto; border: 1px solid var(--borde); border-radius: var(--radio); background: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+caption { text-align: left; padding: .75rem 1rem; font-weight: 700; color: var(--tierra-700); }
+th, td { padding: .65rem 1rem; text-align: left; border-bottom: 1px solid var(--piedra-100); vertical-align: middle; }
+thead th { background: var(--piedra-100); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tierra-700); }
+tbody tr:hover { background: #fcfaf5; }
+td.acciones { white-space: nowrap; }
+td.acciones .btn + .btn { margin-left: .3rem; }
+
+/* ---------- 10. Panel de administración ---------- */
+.admin { display: grid; grid-template-columns: 230px 1fr; gap: 1.75rem; }
+.admin-lateral { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; height: fit-content; }
+.admin-lateral h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-suave); font-family: var(--fuente); margin: .25rem .5rem .6rem; }
+.admin-lateral ul { list-style: none; margin: 0; padding: 0; }
+.admin-lateral a { display: block; padding: .5rem .75rem; border-radius: 6px; text-decoration: none; color: var(--texto); }
+.admin-lateral a:hover { background: var(--piedra-100); }
+.admin-lateral a[aria-current="page"] { background: var(--selva-600); color: #fff; font-weight: 600; }
+
+.pestanas { display: flex; gap: .25rem; border-bottom: 2px solid var(--borde); margin-bottom: 1.25rem; flex-wrap: wrap; }
+.pestanas a {
+  padding: .55rem 1rem; text-decoration: none; color: var(--texto-suave); font-weight: 600; font-size: .9rem;
+  border-bottom: 3px solid transparent; margin-bottom: -2px;
+}
+.pestanas a:hover { color: var(--texto); }
+.pestanas a.activa { color: var(--selva-700); border-bottom-color: var(--selva-600); }
+
+/* Operación de baja (confirmación) usando :target — sin JavaScript */
+.modal { display: none; position: fixed; inset: 0; background: rgba(46,36,24,.55); z-index: 50; padding: 1rem; }
+.modal:target { display: grid; place-items: center; }
+.modal-caja { background: #fff; border-radius: var(--radio); padding: 1.5rem; max-width: 440px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.modal-caja h2 { color: var(--rojo-600); }
+
+.aviso { padding: .8rem 1rem; border-radius: 8px; border-left: 5px solid; margin-bottom: 1rem; font-size: .92rem; }
+.aviso-info   { background: #e8f2f8; border-color: #3a7ca5; }
+.aviso-exito  { background: var(--selva-100); border-color: var(--selva-600); }
+.aviso-alerta { background: var(--ocre-100); border-color: var(--ocre-500); }
+
+/* ---------- 11. Vista del recorrido ---------- */
+.recorrido { display: grid; grid-template-columns: 1fr 320px; gap: 1.25rem; }
+.visor {
+  position: relative; border-radius: var(--radio); overflow: hidden; border: 1px solid var(--borde);
+  background: #e9e0cc; box-shadow: var(--sombra);
+}
+.visor-barra {
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap;
+  padding: .6rem 1rem; background: var(--tierra-900); color: var(--piedra-100); font-size: .85rem;
+}
+.visor-barra strong { color: #fff; }
+.indicador { display: inline-flex; align-items: center; gap: .35rem; }
+.punto { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: #4cc38a; }
+.punto-alerta { background: var(--ocre-500); }
+.punto-off { background: #999; }
+
+.controles { display: flex; gap: .5rem; padding: .75rem 1rem; background: #fff; border-top: 1px solid var(--borde); flex-wrap: wrap; }
+
+.panel { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); margin-bottom: 1rem; }
+.panel h2 { font-size: 1rem; font-family: var(--fuente); font-weight: 700; padding: .75rem 1rem; margin: 0; border-bottom: 1px solid var(--piedra-100); }
+.panel-cuerpo { padding: .75rem 1rem; }
+
+.lista-participantes { list-style: none; margin: 0; padding: 0; }
+.lista-participantes li { display: flex; align-items: center; gap: .65rem; padding: .45rem 0; border-bottom: 1px dashed var(--piedra-100); }
+.lista-participantes li:last-child { border-bottom: 0; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; color: #fff; font-size: .8rem; flex-shrink: 0;
+}
+.av-1 { background: var(--selva-600); } .av-2 { background: var(--ocre-500); } .av-3 { background: var(--jade-500); }
+.av-4 { background: var(--rojo-600); } .av-5 { background: var(--tierra-700); } .av-6 { background: #6b5aa6; }
+.lista-participantes .nombre { font-weight: 600; font-size: .9rem; line-height: 1.2; }
+.lista-participantes .detalle { font-size: .75rem; color: var(--texto-suave); }
+.lista-participantes .derecha { margin-left: auto; }
+
+.chat { display: flex; flex-direction: column; gap: .5rem; max-height: 220px; overflow-y: auto; font-size: .85rem; }
+.msg { background: var(--piedra-100); border-radius: 8px; padding: .45rem .6rem; }
+.msg b { color: var(--selva-700); }
+.msg.guia { background: var(--ocre-100); }
+.msg.sistema { background: transparent; color: var(--texto-suave); font-style: italic; padding: 0 .2rem; }
+.chat-form { display: flex; gap: .4rem; padding: .6rem 1rem .9rem; }
+
+/* Itinerario de zonas */
+.itinerario { list-style: none; margin: 0; padding: 0; }
+.itinerario li { display: flex; gap: .6rem; align-items: center; padding: .4rem 0; font-size: .88rem; }
+.itinerario .estado { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--piedra-400); flex-shrink: 0; }
+.itinerario .hecho .estado { background: var(--selva-600); border-color: var(--selva-600); }
+.itinerario .actual .estado { background: var(--ocre-500); border-color: var(--ocre-500); box-shadow: 0 0 0 4px var(--ocre-100); }
+.itinerario .actual { font-weight: 700; }
+.itinerario .bloqueado { color: var(--texto-suave); }
+
+/* ---------- 12. Estadísticas y gráficos (solo CSS) ---------- */
+.kpi { text-align: left; }
+.kpi .valor { font-size: 2rem; font-weight: 700; font-family: var(--fuente-titulo); color: var(--tierra-900); line-height: 1.1; }
+.kpi .nombre-kpi { font-size: .82rem; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .05em; }
+.kpi .cambio { font-size: .82rem; font-weight: 600; color: var(--selva-700); }
+.kpi .cambio.baja { color: var(--rojo-600); }
+
+/* Barras horizontales: el ancho se define con la variable --v (porcentaje) */
+.barras { list-style: none; margin: 0; padding: 0; }
+.barras li { display: grid; grid-template-columns: 150px 1fr 48px; gap: .75rem; align-items: center; margin-bottom: .55rem; font-size: .88rem; }
+.barra { height: 14px; background: var(--piedra-100); border-radius: 999px; overflow: hidden; }
+.barra span { display: block; height: 100%; width: var(--v); background: var(--selva-600); border-radius: 999px; }
+.barra.ocre span { background: var(--ocre-500); }
+.barras .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* Columnas verticales */
+.columnas { display: flex; align-items: flex-end; gap: .9rem; height: 190px; padding: 0 .5rem; border-bottom: 2px solid var(--piedra-200); }
+.columnas .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.columnas .col span { width: 100%; max-width: 42px; height: var(--v); background: var(--jade-500); border-radius: 5px 5px 0 0; }
+.columnas .col b { font-size: .75rem; margin-bottom: .25rem; }
+.ejes { display: flex; gap: .9rem; padding: .35rem .5rem 0; }
+.ejes span { flex: 1; text-align: center; font-size: .75rem; color: var(--texto-suave); }
+
+/* Reputación con estrellas (conic-gradient) */
+.reputacion { display: flex; align-items: center; gap: 1.25rem; }
+.dona {
+  width: 120px; aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(var(--ocre-500) calc(var(--v) * 1%), var(--piedra-100) 0);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.dona::after { content: attr(data-texto); width: 78%; aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; font: 700 1.4rem var(--fuente-titulo); }
+.estrellas { color: var(--ocre-500); letter-spacing: .1em; }
+
+.leyenda { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .8rem; color: var(--texto-suave); margin-top: .75rem; }
+.leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .3rem; vertical-align: middle; }
+
+/* ---------- 13. Pie de página ---------- */
+.pie { background: var(--tierra-900); color: var(--piedra-400); font-size: .85rem; padding: 1.5rem 0; }
+.pie .contenedor { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.pie a { color: var(--piedra-100); }
+
+/* ---------- 14. Diseño adaptable ---------- */
+@media (max-width: 960px) {
+  .heroe .contenedor, .recorrido, .admin { grid-template-columns: 1fr; }
+  .rejilla-3, .rejilla-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 620px) {
+  .rejilla-2, .rejilla-3, .rejilla-4, .campos { grid-template-columns: 1fr; }
+  .barras li { grid-template-columns: 110px 1fr 40px; }
+  h1, .heroe h1 { font-size: 1.8rem; }
+}
+
+/* Respeta la preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Ajuste: tablas de administración más compactas */
+.admin th, .admin td { padding: .6rem .7rem; }
+.admin td:first-child { white-space: nowrap; }
+
+/* Ajuste: celulares de menos de 420 px (evita que el contenido se salga de la pantalla) */
+@media (max-width: 960px) {
+  .heroe .contenedor, .recorrido, .admin { grid-template-columns: minmax(0, 1fr); }
+  .admin > *, .recorrido > * { min-width: 0; }
+}
+@media (max-width: 620px) {
+  .rejilla-2, .rejilla-3, .rejilla-4, .campos { grid-template-columns: minmax(0, 1fr); }
+  .columnas, .ejes { gap: .4rem; }
+  .barras li { grid-template-columns: 90px minmax(0, 1fr) 36px; }
+}

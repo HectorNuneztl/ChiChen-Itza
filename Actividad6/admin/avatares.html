@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestión de avatares y roles.">
+  <title>Avatares y roles · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">
+        <svg class="marca-icono" viewBox="0 0 40 40" aria-hidden="true">
+  <rect x="2" y="30" width="36" height="6" fill="#c8862a"/><rect x="6" y="24" width="28" height="6" fill="#d99a3e"/>
+  <rect x="10" y="18" width="20" height="6" fill="#e6b060"/><rect x="14" y="12" width="12" height="6" fill="#f0c47e"/>
+  <rect x="16" y="6" width="8" height="6" fill="#f8e7c9"/><rect x="18" y="12" width="4" height="24" fill="#5b4630" opacity=".55"/>
+</svg>
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="../unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="../recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="../estadisticas.html">Estadísticas</a></li>
+          <li><a href="../admin/participantes.html" aria-current="page">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor admin">
+      <aside class="admin-lateral" aria-label="Menú de administración">
+        <h2>Administración</h2>
+        <ul>
+          <li><a href="participantes.html">Participantes y guías</a></li>
+          <li><a href="avatares.html" aria-current="page">Avatares y roles</a></li>
+          <li><a href="zonas.html">Zonas</a></li>
+          <li><a href="recorridos.html">Recorridos</a></li>
+          <li><a href="servidores.html">Servidores</a></li>
+        </ul>
+      </aside>
+      <div>
+        <h1>Avatares y roles</h1>
+        <nav class="pestanas" aria-label="Operaciones">
+          <a href="#formulario" class="activa">Alta / Modificación</a>
+          <a href="#consulta">Consulta</a>
+          <a href="#baja">Baja</a>
+        </nav>
+        <form class="formulario tarjeta seccion" id="formulario" action="#" method="post">
+          <h2>Registrar / editar avatar</h2>
+          <fieldset>
+            <legend>Avatar</legend>
+            <div class="campos">
+              <div class="campo"><label for="a-id">ID de avatar</label><input id="a-id" type="text" value="AV-3310" readonly></div>
+              <div class="campo"><label for="a-dueno">Participante <span class="requerido">*</span></label><select id="a-dueno"><option selected>PAR-00402 · Julia López</option><option>PAR-00415 · Aiko Sato</option></select></div>
+              <div class="campo"><label for="a-alias">Alias <span class="requerido">*</span></label><input id="a-alias" type="text" maxlength="20" required value="Julia_Quetzal"></div>
+              <div class="campo"><label for="a-modelo">Modelo 3D</label><select id="a-modelo"><option selected>Explorador/a</option><option>Estudiante</option><option>Arqueólogo/a</option><option>Guía (sombrero)</option></select></div>
+              <div class="campo"><label for="a-rol">Rol asignado <span class="requerido">*</span></label><select id="a-rol"><option selected>Visitante</option><option>Investigador</option><option>Guía de turista</option></select></div>
+              <div class="campo"><label for="a-zona">Zona inicial</label><select id="a-zona"><option selected>Entrada principal</option><option>Gran Plaza</option></select></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Permisos del rol seleccionado</legend>
+            <div class="campos">
+              <label class="check"><input type="checkbox" checked disabled> Moverse por zonas públicas</label>
+              <label class="check"><input type="checkbox" checked disabled> Enviar mensajes al chat</label>
+              <label class="check"><input type="checkbox" disabled> Entrar a zonas restringidas</label>
+              <label class="check"><input type="checkbox" disabled> Mover al grupo / abrir zonas</label>
+              <label class="check"><input type="checkbox" checked disabled> Calificar recorrido y guía</label>
+              <label class="check"><input type="checkbox" disabled> Silenciar participantes</label>
+            </div>
+            <p class="ayuda" style="margin:.75rem 0 0;font-size:.8rem;color:var(--texto-suave)">Los permisos dependen del rol; se editan en <em>Roles</em>.</p>
+          </fieldset>
+          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar avatar</button></div>
+        </form>
+
+        <section id="consulta" class="seccion">
+          <h2>Consulta de avatares conectados</h2>
+          <form class="filtros" action="#">
+            <div class="campo"><label for="fa-buscar">Alias</label><input id="fa-buscar" type="search" placeholder="Buscar alias"></div>
+            <div class="campo"><label for="fa-estado">Estado</label><select id="fa-estado"><option>Todos</option><option>En línea</option><option>Desconectado</option></select></div>
+            <button class="btn btn-primario" type="submit">Filtrar</button>
+          </form>
+          <div class="tabla-envoltura">
+            <table>
+              <thead><tr><th scope="col">Avatar</th><th scope="col">Participante</th><th scope="col">Rol</th><th scope="col">Zona actual</th><th scope="col">Servidor</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+              <tbody>
+                <tr><td><span class="avatar av-2" style="display:inline-grid">IC</span> GuiaItzel</td><td>Itzel Canché</td><td><span class="etiqueta etiqueta-guia">Guía</span></td><td>El Castillo</td><td>srv-mx-qro-01</td><td><span class="etiqueta etiqueta-ok">En línea</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td><span class="avatar av-3" style="display:inline-grid">JL</span> Julia_Quetzal</td><td>Julia López</td><td><span class="etiqueta etiqueta-visitante">Visitante</span></td><td>El Castillo</td><td>srv-eu-mad-02</td><td><span class="etiqueta etiqueta-ok">En línea</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td><span class="avatar av-6" style="display:inline-grid">AS</span> Aiko_Arqueo</td><td>Aiko Sato</td><td><span class="etiqueta etiqueta-arqueo">Investigador</span></td><td>El Castillo</td><td>srv-ap-tyo-01</td><td><span class="etiqueta etiqueta-ok">En línea</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td><span class="avatar av-5" style="display:inline-grid">TB</span> TomasB</td><td>Tomás Benítez</td><td><span class="etiqueta etiqueta-visitante">Visitante</span></td><td>El Castillo</td><td>srv-sa-bue-01</td><td><span class="etiqueta etiqueta-alerta">Reconectando</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="seccion">
+          <h2>Matriz de roles y permisos</h2>
+          <div class="tabla-envoltura">
+            <table>
+              <thead><tr><th scope="col">Permiso</th><th scope="col">Visitante</th><th scope="col">Estudiante</th><th scope="col">Investigador</th><th scope="col">Guía</th><th scope="col">Admin</th></tr></thead>
+              <tbody>
+                <tr><td>Zonas públicas</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Zonas restringidas</td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Mover al grupo</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Moderar chat</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Gestionar catálogos</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+    <div class="modal" id="baja" role="dialog" aria-modal="true" aria-labelledby="t-baja">
+      <div class="modal-caja">
+        <h2 id="t-baja">Dar de baja avatar</h2>
+        <p>Vas a eliminar <strong>AV-3310 · Julia_Quetzal</strong>. Esta acción se replica en todos los servidores y no se puede deshacer.</p>
+        <div class="campo" style="margin-bottom:1rem"><label for="motivo">Motivo de la baja</label>
+          <select id="motivo"><option>Solicitud del usuario</option><option>Información duplicada</option><option>Incumplimiento del reglamento</option><option>Otro</option></select></div>
+        <div class="acciones-form">
+          <a class="btn btn-secundario" href="#">Cancelar</a>
+          <a class="btn btn-peligro" href="#">Confirmar baja</a>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="../index.html#accesibilidad">Accesibilidad</a> · <a href="../index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

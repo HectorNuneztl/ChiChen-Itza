@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestión de participantes y guías.">
+  <title>Participantes · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">
+        <svg class="marca-icono" viewBox="0 0 40 40" aria-hidden="true">
+  <rect x="2" y="30" width="36" height="6" fill="#c8862a"/><rect x="6" y="24" width="28" height="6" fill="#d99a3e"/>
+  <rect x="10" y="18" width="20" height="6" fill="#e6b060"/><rect x="14" y="12" width="12" height="6" fill="#f0c47e"/>
+  <rect x="16" y="6" width="8" height="6" fill="#f8e7c9"/><rect x="18" y="12" width="4" height="24" fill="#5b4630" opacity=".55"/>
+</svg>
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="../unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="../recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="../estadisticas.html">Estadísticas</a></li>
+          <li><a href="../admin/participantes.html" aria-current="page">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor admin">
+      <aside class="admin-lateral" aria-label="Menú de administración">
+        <h2>Administración</h2>
+        <ul>
+          <li><a href="participantes.html" aria-current="page">Participantes y guías</a></li>
+          <li><a href="avatares.html">Avatares y roles</a></li>
+          <li><a href="zonas.html">Zonas</a></li>
+          <li><a href="recorridos.html">Recorridos</a></li>
+          <li><a href="servidores.html">Servidores</a></li>
+        </ul>
+      </aside>
+      <div>
+        <h1>Participantes y guías de turista</h1>
+        <nav class="pestanas" aria-label="Operaciones">
+          <a href="#formulario" class="activa">Alta / Modificación</a>
+          <a href="#consulta">Consulta</a>
+          <a href="#baja">Baja</a>
+        </nav>
+        <div class="aviso aviso-info">Los guías son participantes con rol <strong>Guía de turista</strong>; requieren certificación INAH y un idioma registrado.</div>
+        <form class="formulario tarjeta seccion" id="formulario" action="#" method="post">
+          <h2>Registrar / editar participante</h2>
+          <fieldset>
+            <legend>Datos generales</legend>
+            <div class="campos">
+              <div class="campo"><label for="p-id">ID</label><input id="p-id" type="text" value="PAR-00127" readonly><span class="ayuda">Se genera automáticamente.</span></div>
+              <div class="campo"><label for="p-nombre">Nombre completo <span class="requerido">*</span></label><input id="p-nombre" type="text" required value="Itzel Canché Poot"></div>
+              <div class="campo"><label for="p-correo">Correo <span class="requerido">*</span></label><input id="p-correo" type="email" required value="itzel.canche@turismo.mx"></div>
+              <div class="campo"><label for="p-pais">País</label><select id="p-pais"><option selected>México</option><option>Estados Unidos</option><option>España</option></select></div>
+              <div class="campo"><label for="p-zona">Zona geográfica</label><select id="p-zona"><option selected>Norteamérica – Centro (MX)</option><option>Norteamérica – Sur (US)</option><option>Europa</option><option>Sudamérica</option><option>Asia-Pacífico</option></select></div>
+              <div class="campo"><label for="p-estado">Estado de la cuenta</label><select id="p-estado"><option selected>Activa</option><option>Suspendida</option></select></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Rol y datos de guía</legend>
+            <div class="campos">
+              <div class="campo"><label for="p-rol">Rol <span class="requerido">*</span></label><select id="p-rol"><option>Visitante</option><option>Estudiante</option><option>Investigador</option><option selected>Guía de turista</option><option>Administrador</option></select></div>
+              <div class="campo"><label for="p-cert">No. de certificación (solo guías)</label><input id="p-cert" type="text" value="INAH-YUC-2291"></div>
+              <div class="campo"><label for="p-idiomas">Idiomas</label><input id="p-idiomas" type="text" value="Español, Maya, Inglés"></div>
+              <div class="campo"><label for="p-max">Tamaño máximo de grupo</label><input id="p-max" type="number" min="1" max="40" value="20"></div>
+            </div>
+          </fieldset>
+          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar cambios</button></div>
+        </form>
+
+        <section id="consulta" class="seccion">
+          <h2>Consulta</h2>
+          <form class="filtros" action="#">
+            <div class="campo"><label for="f-buscar">Buscar</label><input id="f-buscar" type="search" placeholder="Nombre o correo"></div>
+            <div class="campo"><label for="f-rol">Rol</label><select id="f-rol"><option>Todos</option><option>Guía de turista</option><option>Visitante</option><option>Investigador</option></select></div>
+            <div class="campo"><label for="f-zona">Zona geográfica</label><select id="f-zona"><option>Todas</option><option>Norteamérica</option><option>Europa</option></select></div>
+            <button class="btn btn-primario" type="submit">Filtrar</button>
+          </form>
+          <div class="tabla-envoltura">
+            <table>
+              <thead><tr><th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">Rol</th><th scope="col">Zona geográfica</th><th scope="col">Reputación</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+              <tbody>
+                <tr><td>PAR-00127</td><td>Itzel Canché Poot</td><td><span class="etiqueta etiqueta-guia">Guía</span></td><td>Norteamérica – Centro</td><td>4.8</td><td><span class="etiqueta etiqueta-ok">Activa</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>PAR-00131</td><td>Daniel Pech</td><td><span class="etiqueta etiqueta-guia">Guía</span></td><td>Norteamérica – Centro</td><td>4.4</td><td><span class="etiqueta etiqueta-ok">Activa</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>PAR-00402</td><td>Julia López</td><td><span class="etiqueta etiqueta-visitante">Visitante</span></td><td>Europa</td><td>4.6</td><td><span class="etiqueta etiqueta-ok">Activa</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>PAR-00415</td><td>Aiko Sato</td><td><span class="etiqueta etiqueta-arqueo">Investigador</span></td><td>Asia-Pacífico</td><td>4.9</td><td><span class="etiqueta etiqueta-ok">Activa</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>PAR-00433</td><td>Mike Kowalski</td><td><span class="etiqueta etiqueta-visitante">Visitante</span></td><td>Norteamérica – Sur</td><td>3.2</td><td><span class="etiqueta etiqueta-off">Suspendida</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+    <div class="modal" id="baja" role="dialog" aria-modal="true" aria-labelledby="t-baja">
+      <div class="modal-caja">
+        <h2 id="t-baja">Dar de baja participante</h2>
+        <p>Vas a eliminar <strong>PAR-00433 · Mike Kowalski</strong>. Esta acción se replica en todos los servidores y no se puede deshacer.</p>
+        <div class="campo" style="margin-bottom:1rem"><label for="motivo">Motivo de la baja</label>
+          <select id="motivo"><option>Solicitud del usuario</option><option>Información duplicada</option><option>Incumplimiento del reglamento</option><option>Otro</option></select></div>
+        <div class="acciones-form">
+          <a class="btn btn-secundario" href="#">Cancelar</a>
+          <a class="btn btn-peligro" href="#">Confirmar baja</a>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="../index.html#accesibilidad">Accesibilidad</a> · <a href="../index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

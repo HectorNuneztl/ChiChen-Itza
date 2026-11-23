@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestión de servidores distribuidos.">
+  <title>Servidores · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">
+        <svg class="marca-icono" viewBox="0 0 40 40" aria-hidden="true">
+  <rect x="2" y="30" width="36" height="6" fill="#c8862a"/><rect x="6" y="24" width="28" height="6" fill="#d99a3e"/>
+  <rect x="10" y="18" width="20" height="6" fill="#e6b060"/><rect x="14" y="12" width="12" height="6" fill="#f0c47e"/>
+  <rect x="16" y="6" width="8" height="6" fill="#f8e7c9"/><rect x="18" y="12" width="4" height="24" fill="#5b4630" opacity=".55"/>
+</svg>
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="../unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="../recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="../estadisticas.html">Estadísticas</a></li>
+          <li><a href="../admin/participantes.html" aria-current="page">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor admin">
+      <aside class="admin-lateral" aria-label="Menú de administración">
+        <h2>Administración</h2>
+        <ul>
+          <li><a href="participantes.html">Participantes y guías</a></li>
+          <li><a href="avatares.html">Avatares y roles</a></li>
+          <li><a href="zonas.html">Zonas</a></li>
+          <li><a href="recorridos.html">Recorridos</a></li>
+          <li><a href="servidores.html" aria-current="page">Servidores</a></li>
+        </ul>
+      </aside>
+      <div>
+        <h1>Servidores distribuidos</h1>
+        <nav class="pestanas" aria-label="Operaciones">
+          <a href="#formulario" class="activa">Alta / Modificación</a>
+          <a href="#consulta">Consulta</a>
+          <a href="#baja">Baja</a>
+        </nav>
+        <div class="aviso aviso-alerta"><strong>srv-sa-bue-01</strong> supera el 80% de CPU: las nuevas conexiones de Sudamérica se están redirigiendo a srv-us-dal-01.</div>
+        <form class="formulario tarjeta seccion" id="formulario" action="#" method="post">
+          <h2>Registrar / editar servidor</h2>
+          <fieldset>
+            <legend>Nodo</legend>
+            <div class="campos">
+              <div class="campo"><label for="s-id">Nombre del nodo <span class="requerido">*</span></label><input id="s-id" type="text" required value="srv-eu-mad-02"></div>
+              <div class="campo"><label for="s-host">Dirección / host <span class="requerido">*</span></label><input id="s-host" type="text" required value="mad02.recorridos.mx:7443"></div>
+              <div class="campo"><label for="s-region">Zona geográfica <span class="requerido">*</span></label><select id="s-region"><option>Norteamérica – Centro</option><option>Norteamérica – Sur</option><option selected>Europa</option><option>Sudamérica</option><option>Asia-Pacífico</option></select></div>
+              <div class="campo"><label for="s-cap">Capacidad (conexiones)</label><input id="s-cap" type="number" value="500"></div>
+              <div class="campo"><label for="s-respaldo">Nodo de respaldo</label><select id="s-respaldo"><option>srv-us-dal-01</option><option selected>srv-mx-qro-01</option></select></div>
+              <div class="campo"><label for="s-estado">Estado</label><select id="s-estado"><option selected>Activo</option><option>En mantenimiento</option><option>Inactivo</option></select></div>
+            </div>
+          </fieldset>
+          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar servidor</button></div>
+        </form>
+
+        <section id="consulta" class="seccion">
+          <h2>Estado de los nodos</h2>
+          <div class="tabla-envoltura">
+            <table>
+              <thead><tr><th scope="col">Nodo</th><th scope="col">Zona geográfica</th><th scope="col">Conexiones</th><th scope="col">CPU</th><th scope="col">Latencia</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+              <tbody>
+                <tr><td>srv-mx-qro-01</td><td>Norteamérica – Centro</td><td>390 / 500</td><td>78%</td><td>21 ms</td><td><span class="etiqueta etiqueta-ok">Activo</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>srv-us-dal-01</td><td>Norteamérica – Sur</td><td>305 / 500</td><td>61%</td><td>34 ms</td><td><span class="etiqueta etiqueta-ok">Activo</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>srv-eu-mad-02</td><td>Europa</td><td>220 / 500</td><td>44%</td><td>48 ms</td><td><span class="etiqueta etiqueta-ok">Activo</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>srv-sa-bue-01</td><td>Sudamérica</td><td>258 / 300</td><td>86%</td><td>97 ms</td><td><span class="etiqueta etiqueta-alerta">Saturado</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>srv-ap-tyo-01</td><td>Asia-Pacífico</td><td>69 / 300</td><td>23%</td><td>62 ms</td><td><span class="etiqueta etiqueta-ok">Activo</span></td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+    <div class="modal" id="baja" role="dialog" aria-modal="true" aria-labelledby="t-baja">
+      <div class="modal-caja">
+        <h2 id="t-baja">Dar de baja servidor</h2>
+        <p>Vas a eliminar <strong>srv-ap-tyo-01</strong>. Esta acción se replica en todos los servidores y no se puede deshacer.</p>
+        <div class="campo" style="margin-bottom:1rem"><label for="motivo">Motivo de la baja</label>
+          <select id="motivo"><option>Solicitud del usuario</option><option>Información duplicada</option><option>Incumplimiento del reglamento</option><option>Otro</option></select></div>
+        <div class="acciones-form">
+          <a class="btn btn-secundario" href="#">Cancelar</a>
+          <a class="btn btn-peligro" href="#">Confirmar baja</a>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="../index.html#accesibilidad">Accesibilidad</a> · <a href="../index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

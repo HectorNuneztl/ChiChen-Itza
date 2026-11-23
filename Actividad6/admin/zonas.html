@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestión de zonas del sitio y zonas geográficas.">
+  <title>Zonas · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">
+        <svg class="marca-icono" viewBox="0 0 40 40" aria-hidden="true">
+  <rect x="2" y="30" width="36" height="6" fill="#c8862a"/><rect x="6" y="24" width="28" height="6" fill="#d99a3e"/>
+  <rect x="10" y="18" width="20" height="6" fill="#e6b060"/><rect x="14" y="12" width="12" height="6" fill="#f0c47e"/>
+  <rect x="16" y="6" width="8" height="6" fill="#f8e7c9"/><rect x="18" y="12" width="4" height="24" fill="#5b4630" opacity=".55"/>
+</svg>
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="../unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="../recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="../estadisticas.html">Estadísticas</a></li>
+          <li><a href="../admin/participantes.html" aria-current="page">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor admin">
+      <aside class="admin-lateral" aria-label="Menú de administración">
+        <h2>Administración</h2>
+        <ul>
+          <li><a href="participantes.html">Participantes y guías</a></li>
+          <li><a href="avatares.html">Avatares y roles</a></li>
+          <li><a href="zonas.html" aria-current="page">Zonas</a></li>
+          <li><a href="recorridos.html">Recorridos</a></li>
+          <li><a href="servidores.html">Servidores</a></li>
+        </ul>
+      </aside>
+      <div>
+        <h1>Zonas</h1>
+        <p style="color:var(--texto-suave)">Se administran dos tipos de zona: los <strong>espacios del sitio</strong> que se recorren y las <strong>zonas geográficas</strong> donde están los servidores y usuarios.</p>
+        <nav class="pestanas" aria-label="Operaciones">
+          <a href="#formulario" class="activa">Alta / Modificación</a>
+          <a href="#consulta">Consulta</a>
+          <a href="#baja">Baja</a>
+        </nav>
+        <form class="formulario tarjeta seccion" id="formulario" action="#" method="post">
+          <h2>Registrar / editar zona</h2>
+          <fieldset>
+            <legend>Espacio del sitio arqueológico</legend>
+            <div class="campos">
+              <div class="campo"><label for="z-id">Clave</label><input id="z-id" type="text" value="ZN-CEN" readonly></div>
+              <div class="campo"><label for="z-nombre">Nombre <span class="requerido">*</span></label><input id="z-nombre" type="text" required value="Cenote Sagrado"></div>
+              <div class="campo campo-completo"><label for="z-desc">Descripción</label><textarea id="z-desc">Cenote ceremonial al norte de la Gran Plaza, conectado por un sacbé.</textarea></div>
+              <div class="campo"><label for="z-acceso">Nivel de acceso <span class="requerido">*</span></label><select id="z-acceso"><option>Pública</option><option selected>Restringida (investigadores y guías)</option><option>Cerrada (mantenimiento)</option></select></div>
+              <div class="campo"><label for="z-cap">Capacidad máxima de avatares</label><input id="z-cap" type="number" min="1" value="15"></div>
+              <div class="campo"><label for="z-coord">Coordenadas en el mapa (x, y)</label><input id="z-coord" type="text" value="370, 80"></div>
+              <div class="campo"><label for="z-modelo">Modelo 3D / escena</label><input id="z-modelo" type="url" value="https://cdn.ejemplo.mx/escenas/cenote.glb"></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Zona geográfica atendida</legend>
+            <div class="campos">
+              <div class="campo"><label for="g-region">Región</label><select id="g-region"><option selected>Norteamérica – Centro</option><option>Norteamérica – Sur</option><option>Europa</option><option>Sudamérica</option><option>Asia-Pacífico</option></select></div>
+              <div class="campo"><label for="g-huso">Huso horario</label><input id="g-huso" type="text" value="UTC−06:00"></div>
+            </div>
+          </fieldset>
+          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar zona</button></div>
+        </form>
+
+        <section id="consulta" class="seccion">
+          <h2>Consulta de espacios</h2>
+          <div class="tabla-envoltura">
+            <table>
+              <thead><tr><th scope="col">Clave</th><th scope="col">Nombre</th><th scope="col">Acceso</th><th scope="col">Capacidad</th><th scope="col">Avatares ahora</th><th scope="col">Acciones</th></tr></thead>
+              <tbody>
+                <tr><td>ZN-CAS</td><td>El Castillo (Kukulkán)</td><td><span class="etiqueta etiqueta-ok">Pública</span></td><td>40</td><td>26</td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>ZN-PEL</td><td>Gran Juego de Pelota</td><td><span class="etiqueta etiqueta-ok">Pública</span></td><td>30</td><td>9</td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>ZN-GUE</td><td>Templo de los Guerreros</td><td><span class="etiqueta etiqueta-ok">Pública</span></td><td>25</td><td>4</td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>ZN-CEN</td><td>Cenote Sagrado</td><td><span class="etiqueta etiqueta-alerta">Restringida</span></td><td>15</td><td>2</td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>ZN-CAR</td><td>El Caracol</td><td><span class="etiqueta etiqueta-alerta">Restringida</span></td><td>15</td><td>0</td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+                <tr><td>ZN-OSA</td><td>Osario</td><td><span class="etiqueta etiqueta-off">Cerrada</span></td><td>10</td><td>0</td><td class="acciones"><a class="btn btn-secundario btn-chico" href="#formulario">Editar</a><a class="btn btn-peligro btn-chico" href="#baja">Baja</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+    <div class="modal" id="baja" role="dialog" aria-modal="true" aria-labelledby="t-baja">
+      <div class="modal-caja">
+        <h2 id="t-baja">Dar de baja zona</h2>
+        <p>Vas a eliminar <strong>ZN-OSA · Osario</strong>. Esta acción se replica en todos los servidores y no se puede deshacer.</p>
+        <div class="campo" style="margin-bottom:1rem"><label for="motivo">Motivo de la baja</label>
+          <select id="motivo"><option>Solicitud del usuario</option><option>Información duplicada</option><option>Incumplimiento del reglamento</option><option>Otro</option></select></div>
+        <div class="acciones-form">
+          <a class="btn btn-secundario" href="#">Cancelar</a>
+          <a class="btn btn-peligro" href="#">Confirmar baja</a>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="../index.html#accesibilidad">Accesibilidad</a> · <a href="../index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

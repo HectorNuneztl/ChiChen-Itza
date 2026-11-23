@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Vista en vivo de un recorrido grupal.">
+  <title>Recorrido en vivo · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="index.html">
+        <svg class="marca-icono" viewBox="0 0 40 40" aria-hidden="true">
+  <rect x="2" y="30" width="36" height="6" fill="#c8862a"/><rect x="6" y="24" width="28" height="6" fill="#d99a3e"/>
+  <rect x="10" y="18" width="20" height="6" fill="#e6b060"/><rect x="14" y="12" width="12" height="6" fill="#f0c47e"/>
+  <rect x="16" y="6" width="8" height="6" fill="#f8e7c9"/><rect x="18" y="12" width="4" height="24" fill="#5b4630" opacity=".55"/>
+</svg>
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="recorrido.html" aria-current="page">Recorrido en vivo</a></li>
+          <li><a href="estadisticas.html">Estadísticas</a></li>
+          <li><a href="admin/participantes.html">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <div>
+          <h1 style="margin-bottom:.2rem">La Gran Plaza y El Castillo</h1>
+          <p>Recorrido grupal · Guía: Itzel Canché · Iniciado a las 19:00</p>
+        </div>
+        <span class="etiqueta etiqueta-visitante">Tu rol: Visitante</span>
+      </div>
+
+      <div class="recorrido">
+        <section aria-label="Visor del recorrido">
+          <div class="visor">
+            <div class="visor-barra">
+              <span class="indicador"><span class="punto"></span> Conectado a <strong>&nbsp;srv-mx-qro-01</strong></span>
+              <span>Latencia: <strong>38 ms</strong></span>
+              <span>Zona actual: <strong>El Castillo</strong></span>
+              <span>Tiempo: <strong>23:14 / 60:00</strong></span>
+            </div>
+            <svg viewBox="0 0 760 440" role="img" aria-labelledby="t-mapa d-mapa">
+  <title id="t-mapa">Mapa del recorrido en vivo</title>
+  <desc id="d-mapa">Plano esquemático de Chichén Itzá con siete zonas. El grupo se encuentra en El Castillo; el Cenote Sagrado y El Caracol aparecen bloqueados para el rol visitante.</desc>
+  <defs>
+    <pattern id="rayas" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#e2d8c4"/><line x1="0" y1="0" x2="0" y2="8" stroke="#b9a888" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="760" height="440" fill="#dfe8d2"/>
+  <path d="M0 0H760V60C600 40 520 70 380 50S120 70 0 40Z" fill="#c9dcb8"/>
+  <!-- caminos -->
+  <g stroke="#cbb994" stroke-width="10" fill="none" stroke-linecap="round">
+    <path d="M370 230 L370 90"/><path d="M370 230 L150 220"/><path d="M370 230 L590 190"/>
+    <path d="M370 230 L560 330"/><path d="M370 230 L330 380"/><path d="M370 230 L250 330"/>
+  </g>
+  <!-- ruta seguida -->
+  <path d="M150 220 L370 230" stroke="#c8862a" stroke-width="4" stroke-dasharray="8 6" fill="none"/>
+  <!-- zonas -->
+  <g font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#2e2418">
+    <circle cx="370" cy="80" r="40" fill="url(#rayas)" stroke="#8a7a5a" stroke-width="2"/>
+    <text x="370" y="135" text-anchor="middle">Cenote Sagrado 🔒</text>
+    <rect x="95" y="190" width="110" height="60" rx="6" fill="#efe5cf" stroke="#2f6b4f" stroke-width="3"/>
+    <text x="150" y="268" text-anchor="middle">Juego de Pelota ✓</text>
+    <rect x="320" y="185" width="100" height="90" fill="#e6b060" stroke="#c8862a" stroke-width="4"/>
+    <rect x="340" y="205" width="60" height="50" fill="#d99a3e"/>
+    <text x="370" y="295" text-anchor="middle">El Castillo (actual)</text>
+    <rect x="545" y="155" width="95" height="70" rx="6" fill="#efe5cf" stroke="#8a7a5a" stroke-width="2"/>
+    <text x="592" y="243" text-anchor="middle">Templo de los Guerreros</text>
+    <rect x="510" y="300" width="110" height="60" rx="6" fill="#efe5cf" stroke="#8a7a5a" stroke-width="2"/>
+    <text x="565" y="378" text-anchor="middle">Mil Columnas</text>
+    <circle cx="330" cy="385" r="32" fill="url(#rayas)" stroke="#8a7a5a" stroke-width="2"/>
+    <text x="330" y="432" text-anchor="middle">El Caracol 🔒</text>
+    <rect x="215" y="310" width="70" height="45" rx="6" fill="#efe5cf" stroke="#8a7a5a" stroke-width="2"/>
+    <text x="250" y="373" text-anchor="middle">Osario</text>
+  </g>
+  <!-- avatares -->
+  <g font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">
+    <circle cx="370" cy="172" r="15" fill="#c8862a" stroke="#fff" stroke-width="3"/><text x="370" y="176">IC</text>
+    <circle cx="335" cy="168" r="12" fill="#2f6b4f" stroke="#fff" stroke-width="2"/><text x="335" y="172">NR</text>
+    <circle cx="405" cy="168" r="12" fill="#1f8a8a" stroke="#fff" stroke-width="2"/><text x="405" y="172">JL</text>
+    <circle cx="315" cy="190" r="12" fill="#b23a2e" stroke="#fff" stroke-width="2"/><text x="315" y="194">MK</text>
+    <circle cx="428" cy="192" r="12" fill="#6b5aa6" stroke="#fff" stroke-width="2"/><text x="428" y="196">AS</text>
+    <circle cx="300" cy="215" r="12" fill="#5b4630" stroke="#fff" stroke-width="2"/><text x="300" y="219">TB</text>
+  </g>
+  <g font-family="Segoe UI, Arial" font-size="12">
+    <rect x="14" y="380" width="170" height="46" rx="6" fill="#fff" opacity=".92"/>
+    <circle cx="30" cy="395" r="6" fill="#c8862a"/><text x="42" y="399" fill="#2e2418">Guía de turista</text>
+    <rect x="24" y="407" width="12" height="12" fill="url(#rayas)"/><text x="42" y="417" fill="#2e2418">Zona no disponible para tu rol</text>
+  </g>
+</svg>
+            <div class="controles" role="toolbar" aria-label="Controles del recorrido">
+              <button class="btn btn-primario btn-chico" type="button">Seguir al guía</button>
+              <button class="btn btn-secundario btn-chico" type="button">Vista 360°</button>
+              <button class="btn btn-secundario btn-chico" type="button">Subtítulos: Sí</button>
+              <button class="btn btn-secundario btn-chico" type="button">Levantar la mano ✋</button>
+              <a class="btn btn-peligro btn-chico" href="#salir" style="margin-left:auto">Salir del recorrido</a>
+            </div>
+          </div>
+        </section>
+
+        <aside aria-label="Información del grupo">
+          <section class="panel">
+            <h2>Participantes (6/20)</h2>
+            <div class="panel-cuerpo">
+              <ul class="lista-participantes">
+                <li><span class="avatar av-2">IC</span><div><div class="nombre">Itzel Canché</div><div class="detalle">MX · srv-mx-qro-01</div></div><span class="etiqueta etiqueta-guia derecha">Guía</span></li>
+                <li><span class="avatar av-1">NR</span><div><div class="nombre">Noel R. (tú)</div><div class="detalle">MX · srv-mx-qro-01</div></div><span class="etiqueta etiqueta-visitante derecha">Visitante</span></li>
+                <li><span class="avatar av-3">JL</span><div><div class="nombre">Julia L.</div><div class="detalle">ES · srv-eu-mad-02</div></div><span class="etiqueta etiqueta-visitante derecha">Visitante</span></li>
+                <li><span class="avatar av-4">MK</span><div><div class="nombre">Mike K.</div><div class="detalle">US · srv-us-dal-01</div></div><span class="etiqueta etiqueta-visitante derecha">Visitante</span></li>
+                <li><span class="avatar av-6">AS</span><div><div class="nombre">Aiko S.</div><div class="detalle">JP · srv-ap-tyo-01</div></div><span class="etiqueta etiqueta-arqueo derecha">Investigador</span></li>
+                <li><span class="avatar av-5">TB</span><div><div class="nombre">Tomás B.</div><div class="detalle">AR · srv-sa-bue-01 · <span style="color:var(--ocre-500)">reconectando</span></div></div><span class="etiqueta etiqueta-visitante derecha">Visitante</span></li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Itinerario</h2>
+            <div class="panel-cuerpo">
+              <ol class="itinerario">
+                <li class="hecho"><span class="estado"></span>Juego de Pelota</li>
+                <li class="actual"><span class="estado"></span>El Castillo (Kukulkán)</li>
+                <li><span class="estado"></span>Templo de los Guerreros</li>
+                <li><span class="estado"></span>Grupo de las Mil Columnas</li>
+                <li class="bloqueado"><span class="estado"></span>Cenote Sagrado — solo investigadores</li>
+              </ol>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Chat del grupo</h2>
+            <div class="panel-cuerpo chat" aria-live="polite">
+              <div class="msg sistema">Tomás B. perdió conexión; reintentando en srv-sa-bue-01…</div>
+              <div class="msg guia"><b>Itzel (guía):</b> Aplaudan frente a la escalinata y escuchen el eco: suena como el canto del quetzal.</div>
+              <div class="msg"><b>Julia L.:</b> ¡Increíble! ¿Eso fue intencional?</div>
+              <div class="msg"><b>Aiko S.:</b> Hay estudios acústicos que sugieren que sí.</div>
+            </div>
+            <form class="chat-form" action="#">
+              <label for="mensaje" class="saltar">Mensaje</label>
+              <input id="mensaje" type="text" placeholder="Escribe un mensaje…">
+              <button class="btn btn-primario btn-chico" type="submit">Enviar</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div class="modal" id="salir" role="dialog" aria-modal="true" aria-labelledby="t-salir">
+      <div class="modal-caja">
+        <h2 id="t-salir">¿Salir del recorrido?</h2>
+        <p>Tu avatar se desconectará y el guía será notificado. Antes de irte, ¿cómo calificarías la experiencia?</p>
+        <p class="estrellas" style="font-size:1.6rem" role="img" aria-label="Calificación 5 de 5">★★★★★</p>
+        <div class="acciones-form">
+          <a class="btn btn-secundario" href="#">Quedarme</a>
+          <a class="btn btn-peligro" href="estadisticas.html">Calificar y salir</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="index.html#accesibilidad">Accesibilidad</a> · <a href="index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Estadísticas de recorridos y reputación de guías.">
+  <title>Estadísticas · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="index.html">
+        <svg class="marca-icono" viewBox="0 0 40 40" aria-hidden="true">
+  <rect x="2" y="30" width="36" height="6" fill="#c8862a"/><rect x="6" y="24" width="28" height="6" fill="#d99a3e"/>
+  <rect x="10" y="18" width="20" height="6" fill="#e6b060"/><rect x="14" y="12" width="12" height="6" fill="#f0c47e"/>
+  <rect x="16" y="6" width="8" height="6" fill="#f8e7c9"/><rect x="18" y="12" width="4" height="24" fill="#5b4630" opacity=".55"/>
+</svg>
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="estadisticas.html" aria-current="page">Estadísticas</a></li>
+          <li><a href="admin/participantes.html">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <div><h1 style="margin-bottom:.2rem">Estadísticas y reputación</h1><p>Últimos 30 días · Todos los servidores</p></div>
+        <div class="filtros" style="margin:0">
+          <div class="campo" style="min-width:150px"><label for="periodo">Periodo</label>
+            <select id="periodo"><option>Últimos 30 días</option><option>Últimos 7 días</option><option>Este año</option></select></div>
+        </div>
+      </div>
+
+      <section class="seccion rejilla rejilla-4" aria-label="Indicadores principales">
+        <div class="tarjeta kpi"><div class="nombre-kpi">Recorridos realizados</div><div class="valor">412</div><div class="cambio">▲ 18% vs. mes anterior</div></div>
+        <div class="tarjeta kpi"><div class="nombre-kpi">Participantes únicos</div><div class="valor">3,846</div><div class="cambio">▲ 9%</div></div>
+        <div class="tarjeta kpi"><div class="nombre-kpi">Satisfacción promedio</div><div class="valor">4.7 / 5</div><div class="cambio">▲ 0.2</div></div>
+        <div class="tarjeta kpi"><div class="nombre-kpi">Latencia promedio</div><div class="valor">54 ms</div><div class="cambio baja">▲ 6 ms</div></div>
+      </section>
+
+      <section class="seccion rejilla rejilla-2">
+        <div class="tarjeta">
+          <h2>Reputación de guías</h2>
+          <p class="meta">Calificación promedio otorgada por los participantes (escala 1–5).</p>
+          <ul class="barras">
+            <li><span>Itzel Canché</span><div class="barra ocre"><span style="--v:96%"></span></div><span class="num">4.8</span></li>
+            <li><span>Sofía May</span><div class="barra ocre"><span style="--v:92%"></span></div><span class="num">4.6</span></li>
+            <li><span>Daniel Pech</span><div class="barra ocre"><span style="--v:88%"></span></div><span class="num">4.4</span></li>
+            <li><span>Luis Tun</span><div class="barra ocre"><span style="--v:80%"></span></div><span class="num">4.0</span></li>
+            <li><span>Karla Ek</span><div class="barra ocre"><span style="--v:74%"></span></div><span class="num">3.7</span></li>
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <h2>Tu reputación como participante</h2>
+          <div class="reputacion">
+            <div class="dona" style="--v:90" data-texto="4.5" role="img" aria-label="Reputación 4.5 de 5"></div>
+            <div>
+              <p class="estrellas" style="font-size:1.4rem;margin:0">★★★★☆</p>
+              <p style="margin:.3rem 0">Basada en 14 recorridos. Los guías valoran la puntualidad, la participación y el respeto en el chat.</p>
+              <span class="etiqueta etiqueta-ok">Participante confiable</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion rejilla rejilla-2">
+        <div class="tarjeta">
+          <h2>Visitas por zona</h2>
+          <p class="meta">Número de visitas de avatares a cada espacio (miles).</p>
+          <div class="columnas" role="img" aria-label="El Castillo 3.8 mil, Juego de Pelota 2.9, Guerreros 2.1, Mil Columnas 1.6, Cenote 0.9, Caracol 1.2">
+            <div class="col"><b>3.8</b><span style="--v:95%"></span></div>
+            <div class="col"><b>2.9</b><span style="--v:72%"></span></div>
+            <div class="col"><b>2.1</b><span style="--v:52%"></span></div>
+            <div class="col"><b>1.6</b><span style="--v:40%"></span></div>
+            <div class="col"><b>0.9</b><span style="--v:22%"></span></div>
+            <div class="col"><b>1.2</b><span style="--v:30%"></span></div>
+          </div>
+          <div class="ejes"><span>Castillo</span><span>Pelota</span><span>Guerreros</span><span>Columnas</span><span>Cenote</span><span>Caracol</span></div>
+        </div>
+        <div class="tarjeta">
+          <h2>Carga por servidor</h2>
+          <p class="meta">Usuarios conectados en hora pico y uso de CPU.</p>
+          <ul class="barras">
+            <li><span>srv-mx-qro-01</span><div class="barra"><span style="--v:78%"></span></div><span class="num">78%</span></li>
+            <li><span>srv-us-dal-01</span><div class="barra"><span style="--v:61%"></span></div><span class="num">61%</span></li>
+            <li><span>srv-eu-mad-02</span><div class="barra"><span style="--v:44%"></span></div><span class="num">44%</span></li>
+            <li><span>srv-sa-bue-01</span><div class="barra ocre"><span style="--v:86%"></span></div><span class="num">86%</span></li>
+            <li><span>srv-ap-tyo-01</span><div class="barra"><span style="--v:23%"></span></div><span class="num">23%</span></li>
+          </ul>
+          <div class="leyenda"><span><i style="background:var(--selva-600)"></i>Normal</span><span><i style="background:var(--ocre-500)"></i>Sobre 80%: se redirigen nuevas conexiones</span></div>
+        </div>
+      </section>
+
+      <section class="seccion">
+        <div class="tabla-envoltura">
+          <table>
+            <caption>Últimos recorridos finalizados</caption>
+            <thead><tr><th scope="col">Recorrido</th><th scope="col">Guía</th><th scope="col">Participantes</th><th scope="col">Duración</th><th scope="col">Desconexiones</th><th scope="col">Calificación</th></tr></thead>
+            <tbody>
+              <tr><td>La Gran Plaza y El Castillo</td><td>Itzel Canché</td><td>18</td><td>58 min</td><td>1</td><td class="estrellas">★★★★★</td></tr>
+              <tr><td>Observatorio El Caracol</td><td>Sofía May</td><td>22</td><td>51 min</td><td>0</td><td class="estrellas">★★★★★</td></tr>
+              <tr><td>Juego de Pelota y Tzompantli</td><td>Daniel Pech</td><td>11</td><td>47 min</td><td>3</td><td class="estrellas">★★★★☆</td></tr>
+              <tr><td>Cenote Sagrado (investigación)</td><td>Luis Tun</td><td>6</td><td>40 min</td><td>0</td><td class="estrellas">★★★★☆</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="index.html#accesibilidad">Accesibilidad</a> · <a href="index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>
