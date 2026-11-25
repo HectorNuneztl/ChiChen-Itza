@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant V as Navegador visitante
+  participant S as Socket.IO y Express
+  participant D as MySQL
+  participant G as Otra persona en la sala
+  V--xS: Se pierde la última conexión
+  S-->>G: recorrido:cambio (presencia)
+  V->>S: Reconexión con cookie y recorrido:entrar
+  S->>D: Validar acceso y reserva
+  D-->>S: Identidad y autorización
+  S-->>V: Confirmar entrada y asignación de nodo
+  S-->>G: recorrido:cambio (presencia)
+  V->>S: GET /recorridos/id
+  S->>D: Leer estado persistente
+  S-->>V: Instantánea vigente

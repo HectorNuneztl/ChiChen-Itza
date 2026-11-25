@@ -1,0 +1,13 @@
+% Diagrama de la topología desplegada para la verificación.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, box/.style={draw=black!55,rounded corners=2pt,fill=black!5,
+  minimum width=4.25cm,minimum height=18mm,align=center,font=\small}]
+  \node[box] (a) at (0,0) {\textbf{Presentación}\\HTML, CSS, jQuery y SVG};
+  \node[box] (b) at (6.2,0) {\textbf{Lógica de negocio}\\Express, dominio y Socket.IO};
+  \node[box] (c) at (12.4,0) {\textbf{Persistencia}\\MySQL e InnoDB};
+  \draw[<->,thick] (a) -- node[above,font=\scriptsize,align=center]{HTTP\\Socket.IO} (b);
+  \draw[<->,thick] (b) -- node[above,font=\scriptsize,align=center]{SQL\\Commit} (c);
+\end{tikzpicture}
+\caption{Arquitectura desplegada en la Actividad 7.}
+\end{figure}

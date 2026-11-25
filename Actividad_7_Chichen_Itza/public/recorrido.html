@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Vista en vivo de un recorrido grupal.">
+  <title>Recorrido en vivo · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="/css/actividad7.css">
+  <script src="/vendor/jquery.js" defer></script>
+  <script src="/js/comun.js" defer></script>
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/js/visor.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="index.html">
+        <svg class="marca-icono" viewBox="0 0 40 40" aria-hidden="true">
+  <rect x="2" y="30" width="36" height="6" fill="#c8862a"/><rect x="6" y="24" width="28" height="6" fill="#d99a3e"/>
+  <rect x="10" y="18" width="20" height="6" fill="#e6b060"/><rect x="14" y="12" width="12" height="6" fill="#f0c47e"/>
+  <rect x="16" y="6" width="8" height="6" fill="#f8e7c9"/><rect x="18" y="12" width="4" height="24" fill="#5b4630" opacity=".55"/>
+</svg>
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="recorrido.html" aria-current="page">Recorrido en vivo</a></li>
+          <li><a href="estadisticas.html">Estadísticas</a></li>
+          <li><a href="admin/participantes.html">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <div>
+          <h1 style="margin-bottom:.2rem">Recorrido en vivo</h1>
+          <p>Selecciona una reserva para abrir el visor.</p>
+        </div>
+        <span class="etiqueta etiqueta-visitante"></span>
+      </div>
+
+      <div class="filtros seccion"><div class="campo"><label for="mi-recorrido">Mis recorridos</label><select id="mi-recorrido"></select></div></div>
+      <div class="recorrido" hidden>
+        <section aria-label="Visor del recorrido">
+          <div class="visor">
+            <div class="visor-barra">
+              <span id="estado-visor" class="indicador"></span>
+              <span>Latencia <strong id="latencia-visor"></strong></span>
+              <span>Zona actual <strong id="zona-visor"></strong></span>
+              <span>Tiempo <strong id="tiempo-visor"></strong></span>
+            </div>
+            <svg viewBox="0 0 760 440" role="img" aria-labelledby="t-mapa d-mapa">
+  <title id="t-mapa">Mapa del recorrido en vivo</title>
+  <desc id="d-mapa">Plano esquemático con las paradas en orden, su nivel de acceso y los avatares del recorrido.</desc>
+  <defs>
+    <pattern id="rayas" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#e2d8c4"/><line x1="0" y1="0" x2="0" y2="8" stroke="#b9a888" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="760" height="440" fill="#dfe8d2"/>
+  <path d="M0 0H760V60C600 40 520 70 380 50S120 70 0 40Z" fill="#c9dcb8"/>
+  <g id="mapa-dinamico"></g>
+  <g font-family="Segoe UI, Arial" font-size="12">
+    <rect x="14" y="380" width="170" height="46" rx="6" fill="#fff" opacity=".92"/>
+    <circle cx="30" cy="395" r="6" fill="#c8862a"/><text x="42" y="399" fill="#2e2418">Guía de turista</text>
+    <rect x="24" y="407" width="12" height="12" fill="url(#rayas)"/><text x="42" y="417" fill="#2e2418">Zona no disponible para tu rol</text>
+  </g>
+</svg>
+            <div class="controles" role="toolbar" aria-label="Controles del recorrido">
+              <button class="btn btn-primario btn-chico" type="button" id="seguir">Seguir al guía</button>
+              <button class="btn btn-secundario btn-chico" type="button" id="ampliar">Ampliar mapa</button>
+              <button class="btn btn-secundario btn-chico" type="button" id="subtitulos">Subtítulos</button>
+              <button class="btn btn-secundario btn-chico" type="button" id="gesto">Levantar la mano</button>
+              <button class="btn btn-secundario btn-chico" type="button" id="narrar">Escuchar narración</button>
+              <a id="salir-enlace" class="btn btn-peligro btn-chico" href="#salir" style="margin-left:auto">Salir del recorrido</a>
+            </div>
+            <div id="narracion" class="panel-cuerpo"></div>
+            <div id="direccion" class="controles"></div>
+          </div>
+        </section>
+
+        <aside aria-label="Información del grupo">
+          <section class="panel">
+            <h2>Participantes</h2>
+            <div class="panel-cuerpo">
+              <ul class="lista-participantes"></ul>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Itinerario</h2>
+            <div class="panel-cuerpo">
+              <ol class="itinerario"></ol>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Chat del grupo</h2>
+            <div class="panel-cuerpo chat" aria-live="polite"></div>
+            <form class="chat-form" action="#">
+              <label for="mensaje" class="saltar">Mensaje</label>
+              <input id="mensaje" type="text" placeholder="Escribe un mensaje…">
+              <button class="btn btn-primario btn-chico" type="submit">Enviar</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div class="modal" id="salir" role="dialog" aria-modal="true" aria-labelledby="t-salir">
+      <div class="modal-caja">
+        <h2 id="t-salir">¿Salir del recorrido?</h2>
+        <p>Tu avatar se desconectará del visor. Puedes calificar al guía al finalizar el recorrido.</p>
+        <p id="error-salida" role="status"></p>
+        <div class="campo" id="calificar-campo"><label for="valor">Calificación del guía</label><select id="valor"><option value="">Sin calificación</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+        <label for="comentario">Comentario del recorrido</label><textarea id="comentario" maxlength="300"></textarea></div>
+        <div class="acciones-form">
+          <a class="btn btn-secundario" href="#">Quedarme</a>
+          <button class="btn btn-peligro" type="button" id="salir-confirmar">Confirmar salida</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="index.html#accesibilidad">Accesibilidad</a> · <a href="index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+/* Ajustes de integración que reutilizan la paleta y los componentes originales. */
+[hidden] { display: none !important; }
+#estado-api, #sesion-panel { margin-block: 1rem; }
+#sesion-panel form { margin-top: .75rem; }
+#sesion-panel summary { cursor: pointer; font-weight: 600; }
+#narracion:empty, #direccion:empty { display: none; }
+#direccion { flex-wrap: wrap; }
+#direccion > * { max-width: 100%; }
+#mapa-dinamico text { paint-order: stroke; stroke: #dfe8d2; stroke-width: 3px; stroke-linejoin: round; }
+#mapa-dinamico .inicial { stroke: none; }
+#mi-recorrido, #elegir-recorrido { max-width: 100%; }
+.btn:disabled, fieldset:disabled .btn { opacity: .6; cursor: not-allowed; }
+.solo-admin[aria-busy="true"] { opacity: .65; }
+.columnas .col { min-width: 0; }
+.ejes span { max-width: 18%; overflow-wrap: anywhere; }

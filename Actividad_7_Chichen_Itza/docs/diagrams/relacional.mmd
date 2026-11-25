@@ -1,0 +1,25 @@
+erDiagram
+  USUARIOS ||--o| PARTICIPANTES : especializa
+  PARTICIPANTES ||--|| AVATARES : controla
+  PARTICIPANTES ||--o| GUIAS : especializa
+  REGIONES ||--|{ SERVIDORES : agrupa
+  REGIONES ||--o{ PARTICIPANTES : ubica
+  SERVIDORES o|--o{ SERVIDORES : respalda
+  ROLES ||--o{ AVATARES : autoriza
+  ROLES ||--o{ ROL_PERMISO : asigna
+  PERMISOS ||--o{ ROL_PERMISO : integra
+  ZONAS o|--o{ AVATARES : inicio
+  GUIAS ||--|{ GUIA_ZONA : domina
+  ZONAS ||--o{ GUIA_ZONA : especialidad
+  GUIAS o|--o{ RECORRIDOS : dirige
+  RECORRIDOS ||--|{ ITINERARIO : ordena
+  ZONAS ||--o{ ITINERARIO : integra
+  RECORRIDOS ||--o{ INSCRIPCIONES : admite
+  PARTICIPANTES ||--o{ INSCRIPCIONES : reserva
+  ITINERARIO o|--o{ INSCRIPCIONES : destino
+  INSCRIPCIONES ||--o| CALIFICACIONES : emite
+  GUIAS ||--o{ CALIFICACIONES : recibe
+  INSCRIPCIONES ||--o{ ACCIONES : produce
+  ZONAS o|--o{ ACCIONES : contextualiza
+  USUARIOS ||--o{ ACCESOS : autentica
+  USUARIOS ||--o{ BAJAS : registra

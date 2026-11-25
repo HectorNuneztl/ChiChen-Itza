@@ -1,0 +1,33 @@
+MySQL Community Server. Apagado con mysqladmin shutdown y arranque sobre el mismo directorio InnoDB.
+
+[Antes del reinicio]
+mysql
+8.4.11
+recorridos_finalizados
+2
+acciones	revision_maxima
+12	48
+calificaciones
+2
+reservas
+6
+id	estado	indice	acciones	calificacion
+int-5d0b0f5361	FINALIZADO	2	8	5.0000
+web-e47266a288	FINALIZADO	1	4	5.0000
+
+[Después del reinicio]
+mysql
+8.4.11
+recorridos_finalizados
+2
+acciones	revision_maxima
+12	48
+calificaciones
+2
+reservas
+6
+id	estado	indice	acciones	calificacion
+int-5d0b0f5361	FINALIZADO	2	8	5.0000
+web-e47266a288	FINALIZADO	1	4	5.0000
+
+Comparación byte por byte de las dos consultas: idénticas.

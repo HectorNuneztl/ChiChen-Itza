@@ -1,0 +1,142 @@
+% Capítulo de implementación de la Actividad 7 y anexos técnicos.
+\section{Implementación del sistema}
+
+Extendimos la entrega de la Actividad 6 para que los participantes puedan reservar recorridos, usar sus avatares y compartir el estado del visor en tiempo real. La aplicación conserva las nueve páginas originales, la hoja de estilos común, el mapa esquemático y los componentes visuales. La administración añade una vista de regiones, ya que el UML distingue las zonas visitadas de las regiones en las cuales se conectan los usuarios.
+
+\subsection{Arquitectura de tres tercios}
+
+\input{diagrama-arquitectura.tex}
+
+\begin{table}[H]
+\centering\small
+\caption{Distribución de responsabilidades.}
+\begin{tabularx}{\linewidth}{p{3.5cm}Y}
+\toprule
+\textbf{Tercio} & \textbf{Operaciones} \\ \midrule
+Presentación & Captura datos y confirma las bajas. Consulta agenda, avatares, zonas y métricas con jQuery. Dibuja el SVG e indica estado, latencia y posición. Solicita una instantánea al recibir un evento Socket.IO. \\
+Lógica de negocio & Verifica la identidad; aplica tipos de cuenta, roles, accesos, cupos y reglas del recorrido. Administra salas, asigna cada sesión a un nodo y emite cambios al confirmar la escritura. \\
+Persistencia & Conserva usuarios, avatares, permisos, zonas, itinerarios, reservas, acciones y calificaciones. Protege llaves y referencias y mantiene la revisión global de las escrituras. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Express y Socket.IO comparten un proceso de autoridad. MySQL opera como servicio independiente. Los nodos de aplicación se representan mediante un catálogo regional, con selección por región, respaldo y capacidad disponible. Los clientes se conectan al mismo proceso HTTP, con sesiones asociadas a distintos nodos lógicos. El despliegue de servidores físicos en varias regiones queda fuera de la topología evaluada.
+
+Seleccionamos esta topología porque permite comprobar el comportamiento distribuido con múltiples clientes y una base real usando una instalación local. El reloj de MySQL asigna una revisión común a las escrituras. El orden de eventos se deriva de esa revisión y cada cliente recupera la versión vigente al volver a entrar. Para ejecutar varios procesos de aplicación sería necesario compartir la presencia y distribuir las emisiones de Socket.IO.
+
+\clearpage
+\subsection{Modelo de objetos y persistencia}
+
+El diagrama rector es la Figura~\ref{fig:uml}, versión final de la Actividad 6. El archivo \cod{src/modelos.js} implementa sus catorce clases. Usamos campos privados \cod{\#} para los atributos y asociaciones, y la sintaxis \cod{extends} para conservar la jerarquía. La clase \emph{Usuario} impide la construcción directa. Los métodos públicos manipulan el estado y los accesores de colecciones devuelven copias. El UML no asigna visibilidad protegida.
+
+\begin{table}[H]
+\centering\small
+\caption{Correspondencia entre el UML, el dominio y el esquema.}
+\begin{tabularx}{\linewidth}{p{4.4cm}Y}
+\toprule
+\textbf{Clases} & \textbf{Asociaciones y reglas} \\ \midrule
+Usuario, Participante, Administrador y GuiaTurista & Las cuentas tienen ID y correo único. Cada participante tiene exactamente un avatar y una región. El guía hereda la asociación geográfica y mantiene de manera privada una o más especialidades arqueológicas. \\
+Avatar, Rol, Permiso y ZonaArqueologica & Cada avatar tiene un rol persistente. Los permisos se asignan por una tabla de unión. Las zonas cerradas se excluyen del movimiento; las restringidas requieren nivel suficiente y, en grupo, habilitación cuando se avanza a ellas. \\
+Recorrido y Calificacion & Itinerario ordenado con paradas únicas, de 15 a 180 minutos y cupos de 1 a 40. El recorrido individual tiene una sola plaza. Se permite una calificación de 1 a 5 por asistente tras finalizar un recorrido guiado. \\
+ZonaGeografica, Servidor, Sesion y Accion & Cada región tiene al menos un nodo. El nodo administra sesiones de socket; el historial de acciones conserva su identificador y la revisión lógica de la transacción. Las credenciales de acceso se guardan con derivación \emph{scrypt}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El formulario de guías une al participante con \emph{ZonaGeografica} para la elección de nodo y con \emph{ZonaArqueologica} para la especialidad. Esta separación mantiene el diseño final y cubre el ejemplo de asociación privada del enunciado. Se distingue entre la reserva y la ejecución. El catálogo admite recorridos programados con cero reservas; el inicio requiere al menos una reserva activa. Un área del catálogo se puede usar en varios itinerarios. La baja de un avatar lo sustituye dentro de la misma relación 1:1; la baja de una cuenta suspende el acceso y conserva el historial.
+
+\input{diagrama-relacional.tex}
+
+El esquema MySQL de \cod{database/schema.sql} impone \cod{PRIMARY KEY}, \cod{FOREIGN KEY}, \cod{UNIQUE}, \cod{NOT NULL} y \cod{CHECK}. Las invariantes que dependen de varias filas, como el cupo y el mínimo de zonas o nodos, se verifican dentro de transacciones. Las consultas con valores de usuario son parametrizadas. El diagrama completo, incluidas las tablas de soporte, se entrega en \cod{docs/diagrams/relacional.mmd}.
+
+\clearpage
+\subsection{Servidor, sincronización y conexiones}
+
+Las peticiones administrativas requieren una cuenta de administrador. Las acciones de recorrido requieren una cuenta habilitada, una reserva activa o la asignación de guía, y una conexión autenticada a la sala. El servidor obtiene la identidad de una cookie opaca con \emph{HttpOnly} y \emph{SameSite}. Dentro de la transacción vuelve a comprobar la sesión y los permisos, guarda la operación y confirma antes de emitir. Las escrituras concurrentes sobre la misma capacidad se serializan mediante el bloqueo de la fila de revisión; se recupera una instantánea coherente tras cada cambio.
+
+\input{diagramas-secuencia.tex}
+
+La sesión del socket se construye a partir de la identidad verificada, se asocia a un nodo y expone presencia en su sala. Después de una pérdida del transporte hay un periodo de reconexión de ocho segundos. Una pestaña que vuelve valida su reserva, se suscribe nuevamente y consulta el índice, el estado, los avatares y el chat actual. Se difunden solamente identificador y revisión. El detalle se recupera por HTTP autorizado.
+
+\clearpage
+\subsection{Integración de las interfaces y puntos adicionales}
+
+Las consultas del catálogo, los formularios y el visor usan \cod{\$.ajax()}. En la administración, las confirmaciones y validaciones se muestran junto al formulario, la consulta se reconstruye con los datos guardados y el diálogo original solicita el motivo de baja. El visor renderiza la ruta, las zonas restringidas y la ubicación de los avatares con SVG. El chat conserva mensajes y gestos; el guía puede silenciar y habilitar paradas. Las estadísticas se calculan con el historial de MySQL y la presencia de Socket.IO.
+
+La ampliación opera sobre el mapa esquemático. Las zonas con descripción ofrecen narración mediante las voces locales disponibles en el navegador. Los subtítulos usan esa descripción. El prototipo previo aportó recursos de mapa y diseño; la entrega incorpora una referencia opcional a escena de catálogo. La topología probada mide conexiones y latencia de Socket.IO, sin telemetría de CPU regional.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{../evidence/03-visor-guia-sincronizado.png}
+\caption{Guía en el nodo lógico de México.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{../evidence/04-visor-visitante-sincronizado.png}
+\caption{Visitante en el nodo lógico de Europa.}
+\end{subfigure}
+\caption{Dos contextos independientes de Chromium muestran El Castillo y el mismo mensaje de chat.}
+\end{figure}
+
+\subsection{Pruebas y resultados}
+
+\begin{table}[H]
+\centering\small
+\caption{Resultados de ejecución local en macOS con Node.js 24 y MySQL 8.4.11.}
+\begin{tabularx}{\linewidth}{p{3.2cm}r r r Y}
+\toprule
+\textbf{Grupo} & \textbf{Total} & \textbf{Éxito} & \textbf{Falla} & \textbf{Cobertura ejecutada} \\ \midrule
+Modelo & 10 & 10 & 0 & Herencia, privacidad, asociaciones, ocupación y estados. \\
+Integración & 8 & 8 & 0 & HTTP, SQL, autorización, restricciones, salas, recuperación y concurrencia. \\
+Navegador & 3 & 3 & 0 & Catálogo móvil, administración AJAX, dos clientes y calificación. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Una prueba reinició el servicio HTTP y recuperó el estado final, el índice del recorrido, el chat y la calificación desde MySQL. También apagamos MySQL con \cod{mysqladmin shutdown} y lo iniciamos sobre el mismo directorio de datos. Las consultas de verificación arrojaron los mismos conteos de reservas, acciones y calificaciones antes y después del reinicio. Las capturas y registros reproducidos se incluyen en \cod{docs/evidence/}.
+
+\clearpage
+\subsection{Conclusiones}
+
+La separación por tercios permitió transformar los formularios de ejemplo en operaciones de negocio verificables. El modelo privado concentra las reglas de asociación y de estado; las restricciones SQL protegen la integridad entre operaciones, y los eventos por sala mantienen coordinadas las interfaces. Las pruebas comprobaron que dos clientes independientes conservan su identidad, reciben la misma revisión de una operación válida y recuperan el estado cuando se pierde una conexión. El resultado opera con clientes reales y con un único servicio de aplicación coordinado por MySQL.
+
+\subsection{Referencias de implementación}
+
+\begin{enumerate}[label={\textup{[A\arabic*]}},leftmargin=*]
+ \item Socket.IO. \emph{Get started: Chat application}. \url{https://socket.io/get-started/chat/}
+ \item jQuery. \emph{jQuery.ajax() API Documentation}. \url{https://api.jquery.com/jQuery.ajax/}
+ \item Oracle. \emph{MySQL 8.4 Reference Manual: Installing on macOS}. \url{https://dev.mysql.com/doc/refman/8.4/en/macos-installation.html}
+ \item Referencias del enunciado. W3Schools, \emph{jQuery Tutorial} y \emph{AJAX Introduction}. \url{https://www.w3schools.com/jquery/}
+\end{enumerate}
+
+El directorio «Trabajo supervisado» no se encontró en la carpeta del curso accesible. Se consultaron las referencias anteriores y se usó el UML definitivo para identificar las operaciones.
+
+\subsection{Anexo técnico}
+
+El siguiente extracto de \cod{public/js/comun.js} muestra la solicitud AJAX utilizada por los formularios y el visor.
+
+\begin{verbatim}
+const respuesta = await $.ajax({
+  url: '/api' + ruta, method: metodo, dataType: 'json',
+  ...(datos === undefined ? {} : {
+    contentType: 'application/json', data: JSON.stringify(datos)
+  })
+});
+return respuesta.datos;
+\end{verbatim}
+
+\begin{table}[H]
+\centering\small
+\caption{Puntos de entrada del código entregado.}
+\begin{tabularx}{\linewidth}{p{5.3cm}Y}
+\toprule
+\textbf{Archivo o carpeta} & \textbf{Responsabilidad} \\ \midrule
+\cod{src/modelos.js} & Clases, invariantes y métodos del UML. \\
+\cod{src/app.js}, \cod{src/presencia.js} & API HTTP, sesión y salas Socket.IO. \\
+\cod{src/recorridos.js}, \cod{src/catalogos.js} & Operaciones y reconstrucción de objetos de dominio. \\
+\cod{src/repositorio.js}, \cod{database/} & Transacciones, consultas y DDL. \\
+\cod{public/js/}, \cod{tests/} & Integración dinámica y casos automatizados. \\
+\cod{docs/contratos.md}, \cod{docs/trazabilidad.md} & HTTP y Socket.IO, matriz de requisitos, decisiones y evidencias. \\
+\bottomrule
+\end{tabularx}
+\end{table}

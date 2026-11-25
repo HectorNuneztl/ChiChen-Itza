@@ -1,0 +1,54 @@
+[Modelo de objetos]
+✔ Usuario es abstracta e implementa perfiles privados con correo normalizado (0.504875ms)
+✔ valida claves, nulos, correo y atributos del avatar (0.152625ms)
+✔ cada participante controla un avatar con propietario único (7.317458ms)
+✔ GuiaTurista hereda la región y protege su colección de especialidades (0.4285ms)
+✔ permisos, acceso y ocupación se verifican al mover un avatar (0.14575ms)
+✔ el recorrido exige itinerario ordenado, guía y cupo compatible (0.267ms)
+✔ la inscripción es única y respeta el cupo y el estado (0.333458ms)
+✔ las transiciones avanzan en orden y preservan el historial (0.196125ms)
+✔ calificaciones y chat cumplen escala, identidad y longitud (0.164542ms)
+✔ los nodos componen sesiones, comprueban capacidad y deduplican acciones (0.396708ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.773916
+
+[HTTP, MySQL y Socket.IO]
+✔ autenticación HTTP, permisos, sesión y origen de las mutaciones (140.404875ms)
+✔ alta pública atómica, rol seguro, correo único y secreto cifrado por derivación (75.925792ms)
+✔ ABMC de zona y restricciones referenciales de MySQL (9.578583ms)
+✔ alta, cambio, baja de región y nodos, y límite del último nodo (9.404292ms)
+✔ avatares: actualización autorizada, dueño inmutable y reposición 1:1 (81.944125ms)
+✔ la reserva concurrente se conserva una sola vez y aplica límites de cupo (18.599625ms)
+Salas aisladas, dos identidades, revisión común, nodo de respaldo, moderación y recuperación comprobadas.
+✔ dos clientes por sala, acción válida y aislamiento de un tercero (100.94425ms)
+MySQL restauró estado final, índice 2, chat y calificación en una nueva instancia HTTP.
+✔ otra instancia de Node obtiene recorrido, mensajes y calificación de MySQL (6.98825ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 568.045041
+
+[Chromium y AJAX]
+✔ catálogo dinámico, navegación y rejilla móvil (586.540709ms)
+Chromium verificó POST, PATCH y DELETE XHR y conservó el mismo documento.
+✔ administración real de zona por AJAX y consulta de las otras pantallas (1250.435875ms)
+Dos contextos Chromium confirmaron WebSocket, avance sin recarga, chat y calificación.
+✔ dos navegadores registran, sincronizan mapa y chat, y guardan una calificación (923.298791ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2954.099083

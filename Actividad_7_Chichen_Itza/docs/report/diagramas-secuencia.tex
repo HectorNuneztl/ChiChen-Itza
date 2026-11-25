@@ -1,0 +1,39 @@
+% Secuencias representativas de avance y reconexión.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, lifeline/.style={densely dashed,gray}, paso/.style={font=\scriptsize,fill=white,inner sep=2pt}]
+  \node[font=\small\bfseries] at (0,0) {Guía};
+  \node[font=\small\bfseries] at (5,0) {Express / Socket.IO};
+  \node[font=\small\bfseries] at (9,0.0) {MySQL};
+  \node[font=\small\bfseries] at (14,0) {Visitante};
+  \foreach \x in {0,5,9,14} {\draw[lifeline] (\x,-.3) -- (\x,-5.2);}
+  \draw[->] (0,-.7) -- node[paso,above]{POST acción MOVER} (5,-.7);
+  \draw[->] (5,-1.25) -- node[paso,above]{Validar y escribir} (9,-1.25);
+  \draw[->,dashed] (9,-1.8) -- node[paso,above]{Commit} (5,-1.8);
+  \draw[->,dashed] (5,-2.35) -- node[paso,above]{HTTP 201 y revisión} (0,-2.35);
+  \draw[->,dashed] (5,-2.9) -- node[paso,above]{recorrido:cambio (ID, revisión)} (14,-2.9);
+  \draw[->] (14,-3.45) -- node[paso,above]{GET del recorrido} (5,-3.45);
+  \draw[->] (5,-4.0) -- node[paso,above]{Leer instantánea} (9,-4.0);
+  \draw[->,dashed] (5,-4.55) -- node[paso,above]{HTTP 200 y estado autorizado} (14,-4.55);
+\end{tikzpicture}
+\caption{Avance del recorrido. Una validación fallida revierte la transacción y devuelve error al emisor.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, lifeline/.style={densely dashed,gray}, paso/.style={font=\scriptsize,fill=white,inner sep=2pt}]
+  \node[font=\small\bfseries] at (0,0) {Visitante};
+  \node[font=\small\bfseries] at (5,0) {Express / Socket.IO};
+  \node[font=\small\bfseries] at (9,0) {MySQL};
+  \node[font=\small\bfseries] at (14,0) {Otro cliente};
+  \foreach \x in {0,5,9,14} {\draw[lifeline] (\x,-.3) -- (\x,-4.7);}
+  \draw[->,dashed] (5,-.7) -- node[paso,above]{Cambio de presencia: reconectando} (14,-.7);
+  \draw[->] (0,-1.25) -- node[paso,above]{Cookie y recorrido:entrar} (5,-1.25);
+  \draw[->] (5,-1.8) -- node[paso,above]{Validar identidad y sala} (9,-1.8);
+  \draw[->,dashed] (5,-2.35) -- node[paso,above]{Confirmar entrada} (0,-2.35);
+  \draw[->,dashed] (5,-2.9) -- node[paso,above]{Cambio de presencia: en línea} (14,-2.9);
+  \draw[->] (0,-3.45) -- node[paso,above]{GET de la instantánea} (5,-3.45);
+  \draw[->,dashed] (5,-4.0) -- node[paso,above]{HTTP 200 y estado vigente} (0,-4.0);
+\end{tikzpicture}
+\caption{Reconexión. El aviso de presencia llega a los clientes de la sala autorizada.}
+\end{figure}
