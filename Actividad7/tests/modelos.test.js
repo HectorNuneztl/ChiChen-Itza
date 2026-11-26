@@ -153,3 +153,18 @@ test('los nodos componen sesiones, comprueban capacidad y deduplican acciones', 
   assert.equal(geografia.servidorMasCercano(), s);
   assert.throws(() => region([]), /Cardinalidad/);
 });
+
+test('la réplica distingue acciones con el mismo reloj emitidas por nodos distintos', () => {
+  const mx = new Servidor({ id: 'mx-1', host: 'mx1.local', capacidad: 5, estado: 'ACTIVO' });
+  const eu = new Servidor({ id: 'eu-1', host: 'eu1.local', capacidad: 5, estado: 'ACTIVO' });
+  const a = persona('uno');
+  const b = persona('dos');
+  const enMx = new Accion('CHAT', 7, a.iniciarSesion(mx), a.avatar);
+  const enEu = new Accion('CHAT', 7, b.iniciarSesion(eu), b.avatar);
+  assert.equal(mx.replicarEstado(enMx), true);
+  assert.equal(mx.replicarEstado(enEu), true);
+  assert.equal(mx.replicarEstado(enEu), false);
+  assert.equal(eu.replicarEstado(enEu), true);
+  eu.sincronizar(mx);
+  assert.equal(eu.replicarEstado(enMx), false);
+});

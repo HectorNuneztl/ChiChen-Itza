@@ -24,7 +24,27 @@ Express y Socket.IO comparten un proceso de autoridad. MySQL opera como servicio
 
 Seleccionamos esta topología porque permite comprobar el comportamiento distribuido con múltiples clientes y una base real usando una instalación local. El reloj de MySQL asigna una revisión común a las escrituras. El orden de eventos se deriva de esa revisión y cada cliente recupera la versión vigente al volver a entrar. Para ejecutar varios procesos de aplicación sería necesario compartir la presencia y distribuir las emisiones de Socket.IO.
 
-\clearpage
+\subsection{Cambios respecto al diseño de la Actividad 6}\label{sec:cambios}
+
+Las secciones 2 y 3 eligieron servidores regionales que replican acciones ordenadas con reloj de Lamport. Al implementar, mantuvimos el modelo de clases de esa decisión, pero cambiamos la topología de ejecución para poder verificarla con clientes y una base de datos reales en una instalación local. La Tabla~\ref{tab:cambios} resume las diferencias.
+
+\begin{table}[H]
+\centering\small
+\caption{Diferencias entre el diseño y la implementación.}\label{tab:cambios}
+\begin{tabularx}{\linewidth}{p{3.4cm}YY}
+\toprule
+\textbf{Diseño (Act. 6)} & \textbf{Implementación (Act. 7)} & \textbf{Justificación} \\ \midrule
+Servidores regionales independientes. & Un proceso de aplicación con nodos regionales lógicos (tabla \cod{servidores}); cada sesión de socket se asigna a un nodo por región, respaldo y capacidad. & Permite probar la asignación, la presencia y la reconexión con clientes reales. Varios procesos requerirían un adaptador de Socket.IO y una presencia compartida. \\
+Reloj de Lamport en cada \emph{Accion}. & Revisión global que MySQL asigna dentro de la transacción (secuenciador central). El atributo \cod{relojLamport} guarda esa revisión. & Con una sola autoridad de escritura, la revisión produce un orden total que respeta la causalidad: una acción que depende de otra se confirma después y recibe un número mayor. \\
+Autoasociación ``replica con''. & Columna \cod{respaldo}: cuando los nodos de la región están llenos o inactivos, se elige el nodo de respaldo. \cod{Servidor.replicarEstado()} y \cod{sincronizar()} identifican cada acción por el par (reloj, nodo). & El par (reloj, nodo) es el desempate clásico de Lamport. Evita perder acciones cuando dos nodos emiten el mismo valor. Una prueba unitaria lo verifica. \\
+Aviso de CPU > 80\,\% y redirección. & Ocupación por conexiones reales y latencia de ida y vuelta; un nodo sin capacidad o fuera de servicio se excluye. & En la topología local no hay telemetría de CPU por región; las conexiones son medibles y reproducibles. \\
+Baja ``replicada en todos los servidores''. & La baja registra su motivo y su revisión en la tabla \cod{bajas}; las salas abiertas reciben el aviso de cambio. & Con una sola autoridad de escritura, la persistencia hace las veces de réplica. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El paso a un despliegue multinodo real conservaría las clases \emph{Servidor}, \emph{Sesion} y \emph{Accion}. Sería necesario sustituir la revisión central por relojes de Lamport por nodo y usar \cod{replicarEstado()} para intercambiar las acciones entre procesos.
+
 \subsection{Modelo de objetos y persistencia}
 
 El diagrama rector es la Figura~\ref{fig:uml}, versión final de la Actividad 6. El archivo \cod{src/modelos.js} implementa sus catorce clases. Usamos campos privados \cod{\#} para los atributos y asociaciones, y la sintaxis \cod{extends} para conservar la jerarquía. La clase \emph{Usuario} impide la construcción directa. Los métodos públicos manipulan el estado y los accesores de colecciones devuelven copias. El UML no asigna visibilidad protegida.
@@ -86,7 +106,7 @@ La ampliación opera sobre el mapa esquemático. Las zonas con descripción ofre
 \begin{tabularx}{\linewidth}{p{3.2cm}r r r Y}
 \toprule
 \textbf{Grupo} & \textbf{Total} & \textbf{Éxito} & \textbf{Falla} & \textbf{Cobertura ejecutada} \\ \midrule
-Modelo & 10 & 10 & 0 & Herencia, privacidad, asociaciones, ocupación y estados. \\
+Modelo & 11 & 11 & 0 & Herencia, privacidad, asociaciones, ocupación, estados y réplica por (reloj, nodo). \\
 Integración & 8 & 8 & 0 & HTTP, SQL, autorización, restricciones, salas, recuperación y concurrencia. \\
 Navegador & 3 & 3 & 0 & Catálogo móvil, administración AJAX, dos clientes y calificación. \\
 \bottomrule
@@ -109,21 +129,18 @@ La separación por tercios permitió transformar los formularios de ejemplo en o
  \item Referencias del enunciado. W3Schools, \emph{jQuery Tutorial} y \emph{AJAX Introduction}. \url{https://www.w3schools.com/jquery/}
 \end{enumerate}
 
-El directorio «Trabajo supervisado» no se encontró en la carpeta del curso accesible. Se consultaron las referencias anteriores y se usó el UML definitivo para identificar las operaciones.
-
 \subsection{Anexo técnico}
 
-El siguiente extracto de \cod{public/js/comun.js} muestra la solicitud AJAX utilizada por los formularios y el visor.
-
-\begin{verbatim}
-const respuesta = await $.ajax({
-  url: '/api' + ruta, method: metodo, dataType: 'json',
-  ...(datos === undefined ? {} : {
-    contentType: 'application/json', data: JSON.stringify(datos)
-  })
-});
-return respuesta.datos;
-\end{verbatim}
+\subsubsection*{A. Pasos de implementación}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+ \item \textbf{Auditoría de la Actividad 6.} Copiamos las nueve páginas y el CSS a \cod{public/} sin cambiar el diseño, y listamos cada formulario con las operaciones de alta, baja, modificación y consulta que debía atender.
+ \item \textbf{Modelo de objetos.} Tradujimos cada clase del UML a \cod{src/modelos.js} con campos privados \cod{\#}, herencia con \cod{extends} y validaciones de dominio en los constructores (Anexos B y C). Lo verificamos con \cod{node -{}-test}.
+ \item \textbf{Esquema relacional.} Derivamos \cod{database/schema.sql} del UML: una tabla por entidad y tablas de unión para las relaciones N:M (\cod{rol\_permiso}, \cod{guia\_zona}, \cod{itinerario}). Las mismas reglas se repiten como restricciones SQL (Anexo D).
+ \item \textbf{Capa de negocio.} Con Express publicamos la API de \cod{docs/contratos.md}. Cada escritura reconstruye los objetos de dominio desde MySQL, aplica la regla en el objeto y guarda el resultado dentro de una transacción que incrementa la revisión.
+ \item \textbf{Operaciones distribuidas.} Con Socket.IO implementamos las salas por recorrido, la asignación de nodo por región y respaldo, la medición de latencia y el periodo de reconexión.
+ \item \textbf{Presentación dinámica.} Sustituimos los datos de ejemplo de las páginas por consultas \cod{\$.ajax()} y agregamos el visor SVG sincronizado.
+ \item \textbf{Pruebas.} Escribimos pruebas unitarias, de integración contra MySQL y de navegador con dos clientes, y guardamos las evidencias en \cod{docs/evidence/}.
+\end{enumerate}
 
 \begin{table}[H]
 \centering\small
@@ -140,3 +157,140 @@ return respuesta.datos;
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\subsubsection*{B. Asociación privada GuiaTurista--ZonaArqueologica}
+La colección \cod{\#especialidades} es privada. Solo se reemplaza mediante \cod{cambiarEspecialidades()}, el accesor devuelve una copia y \cod{habilitarZona()} la consulta antes de actuar.
+{\scriptsize
+\begin{verbatim}
+export class GuiaTurista extends Participante {
+  #certificacion; #idiomas; #maxGrupo; #especialidades; #recorrido = null;
+  constructor(datos, avatar, region, zonas) {
+    const certificacion = texto(datos.certificacion, 'Certificación');
+    exigir(Array.isArray(datos.idiomas) && datos.idiomas.length > 0 && datos.idiomas.length <= 12,
+      'Indica al menos un idioma del guía (máximo 12).');
+    const idiomas = [...new Set(datos.idiomas.map(i => texto(i, 'Idioma', 80)))];
+    const maxGrupo = entero(datos.maxGrupo, 'Tamaño máximo del grupo', 1, 40);
+    const especialidades = coleccion(zonas, ZonaArqueologica, z => z.clave, 1);
+    super(datos, avatar, region);
+    this.#certificacion = certificacion;
+    this.#idiomas = idiomas;
+    this.#maxGrupo = maxGrupo;
+    this.#especialidades = especialidades;
+  }
+  get certificacion() { return this.#certificacion; }
+  get idiomas() { return [...this.#idiomas]; }
+  get maxGrupo() { return this.#maxGrupo; }
+  get especialidades() { return [...this.#especialidades.values()]; }
+  // ...
+  habilitarZona(zona) {
+    exigir(this.#recorrido && this.avatar.rol.tienePermiso('guiar') && this.#especialidades.has(zona.clave),
+      'Solo puedes habilitar una zona de tu especialidad.', 403);
+    this.#recorrido.habilitar(zona);
+  }
+}
+\end{verbatim}
+}
+
+\subsubsection*{C. Restricciones de integridad en Recorrido}
+Validan el dominio de tipo y estado, el formato de la fecha en UTC, los rangos de duración y cupo, el itinerario sin zonas repetidas (al menos una), la obligación de un guía en los recorridos grupales y que el cupo no rebase el máximo del guía.
+{\scriptsize
+\begin{verbatim}
+export class Recorrido {
+  #id; #nombre; #tipo; #fechaHora; #duracionMin; #cupo; #estado; #itinerario; #guia; #indice;
+  #miembros;
+  constructor(datos, zonas, guia = null, miembros = []) {
+    this.#id = clave(datos.id);
+    this.#nombre = texto(datos.nombre, 'Nombre');
+    this.#tipo = opcion(datos.tipo, ['INDIVIDUAL', 'GRUPAL'], 'Tipo');
+    exigir(typeof datos.fechaHora === 'string' && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(datos.fechaHora),
+      'Fecha y hora inválidas.');
+    const fecha = new Date(datos.fechaHora.replace(' ', 'T') + 'Z');
+    exigir(Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 19).replace('T', ' ') === datos.fechaHora,
+      'Fecha y hora inválidas.');
+    this.#fechaHora = datos.fechaHora;
+    this.#duracionMin = entero(datos.duracionMin, 'Duración', 15, 180);
+    this.#cupo = entero(datos.cupo, 'Cupo', 1, this.#tipo === 'INDIVIDUAL' ? 1 : 40);
+    this.#estado = opcion(datos.estado, EstadoRecorrido, 'Estado');
+    this.#itinerario = coleccion(zonas, ZonaArqueologica, z => z.clave, 1);
+    this.#miembros = coleccion(miembros, Participante, p => p.id);
+    this.#guia = guia;
+    if (guia !== null) {
+      referencia(guia, GuiaTurista);
+      exigir(this.#tipo === 'GRUPAL' && this.#cupo <= guia.maxGrupo, 'Tipo o cupo incompatible con el guía.');
+    }
+    exigir(this.#tipo !== 'GRUPAL' || guia !== null, 'El recorrido grupal requiere guía.');
+    exigir(this.#miembros.size <= this.#cupo, 'El cupo es menor que las inscripciones.', 409);
+    this.#indice = entero(datos.indice ?? 0, 'Posición', 0, zonas.length - 1);
+  }
+  // ...
+}
+\end{verbatim}
+}
+
+\subsubsection*{D. Restricciones en MySQL}
+{\scriptsize
+\begin{verbatim}
+CREATE TABLE IF NOT EXISTS guia_zona (
+  guia VARCHAR(48) NOT NULL,
+  zona VARCHAR(48) NOT NULL,
+  PRIMARY KEY (guia, zona),
+  FOREIGN KEY (guia) REFERENCES guias(usuario) ON DELETE CASCADE,
+  FOREIGN KEY (zona) REFERENCES zonas(id)
+);
+
+CREATE TABLE IF NOT EXISTS recorridos (
+  id VARCHAR(48) PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  tipo ENUM('INDIVIDUAL','GRUPAL') NOT NULL,
+  guia VARCHAR(48) NULL,
+  idioma VARCHAR(80) NOT NULL,
+  fechaHora DATETIME NOT NULL,
+  duracionMin INT NOT NULL CHECK (duracionMin BETWEEN 15 AND 180),
+  cupo INT NOT NULL CHECK (cupo BETWEEN 1 AND 40),
+  estado ENUM('PROGRAMADO','EN_CURSO','FINALIZADO') NOT NULL,
+  indice INT NOT NULL DEFAULT 0 CHECK (indice >= 0),
+  inicio DATETIME NULL,
+  fin DATETIME NULL,
+  FOREIGN KEY (guia) REFERENCES guias(usuario),
+  INDEX (estado, fechaHora),
+  CHECK ((tipo = 'INDIVIDUAL' AND guia IS NULL AND cupo = 1) OR (tipo = 'GRUPAL' AND guia IS NOT NULL))
+);
+\end{verbatim}
+}
+
+\subsubsection*{E. Réplica de acciones entre nodos}
+{\scriptsize
+\begin{verbatim}
+export class Servidor {
+  #nodo; #host; #capacidad; #estado; #sesiones = new Map(); #acciones = new Map();
+  constructor({ id, host, capacidad, estado }) {
+  // ...
+  /** Las acciones se identifican por (reloj, nodo): dos nodos pueden emitir el mismo valor de Lamport. */
+  replicarEstado(accion) {
+    referencia(accion, Accion);
+    const llave = accion.relojLamport + ':' + accion.sesion.servidor.nodo;
+    if (this.#acciones.has(llave)) return false;
+    this.#acciones.set(llave, accion);
+    return true;
+  }
+  sincronizar(otro) {
+    referencia(otro, Servidor);
+    for (const accion of otro.#acciones.values()) this.replicarEstado(accion);
+  }
+}
+}
+\end{verbatim}
+}
+
+\subsubsection*{F. Solicitud AJAX común}
+El siguiente extracto de \cod{public/js/comun.js} muestra la solicitud AJAX que usan los formularios y el visor.
+
+\begin{verbatim}
+const respuesta = await $.ajax({
+  url: '/api' + ruta, method: metodo, dataType: 'json',
+  ...(datos === undefined ? {} : {
+    contentType: 'application/json', data: JSON.stringify(datos)
+  })
+});
+return respuesta.datos;
+\end{verbatim}

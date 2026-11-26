@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Gestión de servidores distribuidos.">
-  <title>Servidores · Chichén Itzá Recorridos Virtuales</title>
+  <meta name="description" content="Gestión de participantes y guías.">
+  <title>Participantes · Chichén Itzá Recorridos Virtuales</title>
   <link rel="stylesheet" href="../css/estilos.css">
   <link rel="stylesheet" href="/css/actividad7.css">
   <script src="/vendor/jquery.js" defer></script>
   <script src="/js/comun.js" defer></script>
   <script src="/js/admin.js" defer></script>
 </head>
-<body data-entidad="servidores">
+<body data-entidad="participantes">
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="encabezado">
     <div class="contenedor">
@@ -40,50 +40,69 @@
       <aside class="admin-lateral" aria-label="Menú de administración">
         <h2>Administración</h2>
         <ul>
-          <li><a href="participantes.html">Participantes y guías</a></li>
+          <li><a href="participantes.html" aria-current="page">Participantes y guías</a></li>
           <li><a href="avatares.html">Avatares y roles</a></li>
           <li><a href="regiones.html">Regiones geográficas</a></li>
           <li><a href="zonas.html">Zonas</a></li>
           <li><a href="recorridos.html">Recorridos</a></li>
-          <li><a href="servidores.html" aria-current="page">Servidores</a></li>
+          <li><a href="servidores.html">Servidores</a></li>
         </ul>
       </aside>
       <div>
-        <h1>Servidores distribuidos</h1>
+        <h1>Participantes y guías de turista</h1>
         <nav class="pestanas" aria-label="Operaciones">
           <a href="#formulario" class="activa">Alta / Modificación</a>
           <a href="#consulta">Consulta</a>
           <a href="#baja">Baja</a>
         </nav>
-        <div class="aviso aviso-info" id="carga-nodos"></div>
+        <div class="aviso aviso-info">Los guías son participantes con rol <strong>Guía de turista</strong>; requieren certificación INAH y un idioma registrado.</div>
         <form class="formulario tarjeta seccion" id="formulario" action="#" method="post">
-          <h2>Registrar / editar servidor</h2>
+          <h2>Registrar / editar participante</h2>
           <fieldset>
-            <legend>Nodo</legend>
+            <legend>Datos generales</legend>
             <div class="campos">
-              <div class="campo"><label for="s-id">Nombre del nodo <span class="requerido">*</span></label><input id="s-id" type="text" required></div>
-              <div class="campo"><label for="s-host">Dirección / host <span class="requerido">*</span></label><input id="s-host" type="text" required></div>
-              <div class="campo"><label for="s-region">Zona geográfica <span class="requerido">*</span></label><select id="s-region"></select></div>
-              <div class="campo"><label for="s-cap">Capacidad (conexiones)</label><input id="s-cap" type="number"></div>
-              <div class="campo"><label for="s-respaldo">Nodo de respaldo</label><select id="s-respaldo"></select></div>
-              <div class="campo"><label for="s-estado">Estado</label><select id="s-estado"></select></div>
+              <div class="campo"><label for="p-id">ID</label><input id="p-id" type="text" readonly><span class="ayuda">Se genera automáticamente.</span></div>
+              <div class="campo"><label for="p-nombre">Nombre completo <span class="requerido">*</span></label><input id="p-nombre" type="text" required></div>
+              <div class="campo"><label for="p-correo">Correo <span class="requerido">*</span></label><input id="p-correo" type="email" required></div>
+              <div class="campo"><label for="p-pais">País</label><select id="p-pais"></select></div>
+              <div class="campo"><label for="p-zona">Zona geográfica</label><select id="p-zona"></select></div>
+              <div class="campo"><label for="p-estado">Estado de la cuenta</label><select id="p-estado"></select></div>
             </div>
           </fieldset>
-          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar servidor</button></div>
+          <fieldset>
+            <legend>Rol y datos de guía</legend>
+            <div class="campos">
+              <div class="campo"><label for="p-rol">Rol <span class="requerido">*</span></label><select id="p-rol"></select></div>
+              <div class="campo"><label for="p-cert">No. de certificación (solo guías)</label><input id="p-cert" type="text"></div>
+              <div class="campo"><label for="p-idiomas">Idiomas</label><input id="p-idiomas" type="text"></div>
+              <div class="campo"><label for="p-max">Tamaño máximo de grupo</label><input id="p-max" type="number" min="1" max="40"></div>
+            </div>
+          <div class="campo"><label for="p-zonas">Zonas de especialidad</label><select id="p-zonas" multiple size="4"></select></div>
+          </fieldset>
+          <div class="campos"><div class="campo"><label for="p-password">Contraseña (mínimo 10 caracteres)</label><input id="p-password" type="password" minlength="10" maxlength="128" autocomplete="new-password"></div>
+          <div class="campo"><label for="p-idioma">Idioma de la cuenta</label><select id="p-idioma"><option>Español</option><option>English</option><option>Maya yucateco</option></select></div></div>
+          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar cambios</button></div>
         </form>
 
         <section id="consulta" class="seccion">
-          <h2>Estado de los nodos</h2>
+          <h2>Consulta</h2>
+          <form class="filtros" action="#">
+            <div class="campo"><label for="f-buscar">Buscar</label><input id="f-buscar" type="search" placeholder="Nombre o correo"></div>
+            <div class="campo"><label for="f-rol">Rol</label><select id="f-rol"></select></div>
+            <div class="campo"><label for="f-zona">Zona geográfica</label><select id="f-zona"></select></div>
+            <button class="btn btn-primario" type="submit">Filtrar</button>
+          </form>
           <div class="tabla-envoltura">
             <table>
-              <thead><tr><th scope="col">Nodo</th><th scope="col">Zona geográfica</th><th scope="col">Conexiones</th><th scope="col">Ocupación</th><th scope="col">Respaldo</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+              <caption class="solo-lector">Consulta de participantes y guías</caption>
+              <thead><tr><th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">Rol</th><th scope="col">Zona geográfica</th><th scope="col">Reputación</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
         </section>
     <div class="modal" id="baja" role="dialog" aria-modal="true" aria-labelledby="t-baja">
       <div class="modal-caja">
-        <h2 id="t-baja">Dar de baja servidor</h2>
+        <h2 id="t-baja">Dar de baja participante</h2>
         <p id="baja-registro"></p>
         <p id="error-baja" role="status"></p>
         <div class="campo" style="margin-bottom:1rem"><label for="motivo">Motivo de la baja</label>

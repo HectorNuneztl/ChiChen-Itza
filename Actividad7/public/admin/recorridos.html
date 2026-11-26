@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Gestión de avatares y roles.">
-  <title>Avatares y roles · Chichén Itzá Recorridos Virtuales</title>
+  <meta name="description" content="Gestión de recorridos programados.">
+  <title>Recorridos · Chichén Itzá Recorridos Virtuales</title>
   <link rel="stylesheet" href="../css/estilos.css">
   <link rel="stylesheet" href="/css/actividad7.css">
   <script src="/vendor/jquery.js" defer></script>
   <script src="/js/comun.js" defer></script>
   <script src="/js/admin.js" defer></script>
 </head>
-<body data-entidad="avatares">
+<body data-entidad="recorridos">
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   <header class="encabezado">
     <div class="contenedor">
@@ -41,76 +41,59 @@
         <h2>Administración</h2>
         <ul>
           <li><a href="participantes.html">Participantes y guías</a></li>
-          <li><a href="avatares.html" aria-current="page">Avatares y roles</a></li>
+          <li><a href="avatares.html">Avatares y roles</a></li>
           <li><a href="regiones.html">Regiones geográficas</a></li>
           <li><a href="zonas.html">Zonas</a></li>
-          <li><a href="recorridos.html">Recorridos</a></li>
+          <li><a href="recorridos.html" aria-current="page">Recorridos</a></li>
           <li><a href="servidores.html">Servidores</a></li>
         </ul>
       </aside>
       <div>
-        <h1>Avatares y roles</h1>
+        <h1>Recorridos</h1>
         <nav class="pestanas" aria-label="Operaciones">
           <a href="#formulario" class="activa">Alta / Modificación</a>
           <a href="#consulta">Consulta</a>
           <a href="#baja">Baja</a>
         </nav>
         <form class="formulario tarjeta seccion" id="formulario" action="#" method="post">
-          <h2>Editar avatar</h2><p class="meta">Se crea un avatar al registrar cada participante. El rol se administra en Participantes y guías.</p>
+          <h2>Programar / editar recorrido</h2>
           <fieldset>
-            <legend>Avatar</legend>
+            <legend>Datos del recorrido</legend>
             <div class="campos">
-              <div class="campo"><label for="a-id">ID de avatar</label><input id="a-id" type="text" readonly></div>
-              <div class="campo"><label for="a-dueno">Participante <span class="requerido">*</span></label><select id="a-dueno"></select></div>
-              <div class="campo"><label for="a-alias">Alias <span class="requerido">*</span></label><input id="a-alias" type="text" maxlength="20" required></div>
-              <div class="campo"><label for="a-modelo">Modelo 3D</label><select id="a-modelo"><option selected>Explorador/a</option><option>Estudiante</option><option>Arqueólogo/a</option><option>Guía (sombrero)</option></select></div>
-              <div class="campo"><label for="a-rol">Rol asignado <span class="requerido">*</span></label><select id="a-rol" disabled></select></div>
-              <div class="campo"><label for="a-color">Color</label><select id="a-color"><option>Verde selva</option><option>Ocre</option><option>Jade</option><option>Rojo</option></select></div>
-              <div class="campo"><label for="a-zona">Zona inicial</label><select id="a-zona"></select></div>
+              <div class="campo"><label for="r-nombre">Nombre <span class="requerido">*</span></label><input id="r-nombre" type="text" required></div>
+              <div class="campo"><label for="r-tipo">Tipo <span class="requerido">*</span></label><select id="r-tipo"></select></div>
+              <div class="campo"><label for="r-guia">Guía asignado</label><select id="r-guia"></select></div>
+              <div class="campo"><label for="r-idioma">Idioma</label><select id="r-idioma"><option selected>Español</option><option>English</option></select></div>
+              <div class="campo"><label for="r-fecha">Fecha UTC <span class="requerido">*</span></label><input id="r-fecha" type="date" required></div>
+              <div class="campo"><label for="r-hora">Hora de inicio <span class="requerido">*</span></label><input id="r-hora" type="time" required></div>
+              <div class="campo"><label for="r-dur">Duración (min)</label><input id="r-dur" type="number" min="15" max="180"></div>
+              <div class="campo"><label for="r-cupo">Cupo máximo</label><input id="r-cupo" type="number" min="1" max="40"></div>
+              <div class="campo campo-completo"><label for="r-zonas">Zonas del itinerario (en orden)</label>
+                <span class="ayuda">Selecciona las paradas en el orden de visita. Quita y vuelve a seleccionar para cambiar el orden.</span><select id="r-zonas" multiple size="5" required></select>
+                <span class="ayuda">Usa Ctrl/Cmd para seleccionar varias.</span></div>
             </div>
           </fieldset>
-          <fieldset>
-            <legend>Permisos del rol seleccionado</legend>
-            <div class="campos">
-              <label class="check"><input type="checkbox" checked disabled> Moverse por zonas públicas</label>
-              <label class="check"><input type="checkbox" checked disabled> Enviar mensajes al chat</label>
-              <label class="check"><input type="checkbox" disabled> Entrar a zonas restringidas</label>
-              <label class="check"><input type="checkbox" disabled> Mover al grupo / abrir zonas</label>
-              <label class="check"><input type="checkbox" checked disabled> Calificar recorrido y guía</label>
-              <label class="check"><input type="checkbox" disabled> Silenciar participantes</label>
-            </div>
-            <p class="ayuda" style="margin:.75rem 0 0;font-size:.8rem;color:var(--texto-suave)">Los permisos dependen del rol; se editan en <em>Roles</em>.</p>
-          </fieldset>
-          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar avatar</button></div>
+          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar recorrido</button></div>
         </form>
 
         <section id="consulta" class="seccion">
-          <h2>Consulta de avatares</h2>
+          <h2>Consulta de recorridos</h2>
           <form class="filtros" action="#">
-            <div class="campo"><label for="fa-buscar">Alias</label><input id="fa-buscar" type="search" placeholder="Buscar alias"></div>
-            <div class="campo"><label for="fa-estado">Estado</label><select id="fa-estado"></select></div>
+            <div class="campo"><label for="fr-fecha">Desde</label><input id="fr-fecha" type="date"></div>
+            <div class="campo"><label for="fr-estado">Estado</label><select id="fr-estado"></select></div>
             <button class="btn btn-primario" type="submit">Filtrar</button>
           </form>
           <div class="tabla-envoltura">
             <table>
-              <thead><tr><th scope="col">Avatar</th><th scope="col">Participante</th><th scope="col">Rol</th><th scope="col">Zona inicial</th><th scope="col">Servidor</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="seccion">
-          <h2>Matriz de roles y permisos</h2>
-          <div class="tabla-envoltura">
-            <table>
-              <thead><tr><th scope="col">Permiso</th><th scope="col">Visitante</th><th scope="col">Estudiante</th><th scope="col">Investigador</th><th scope="col">Guía</th></tr></thead>
+              <caption class="solo-lector">Consulta de recorridos</caption>
+              <thead><tr><th scope="col">ID</th><th scope="col">Recorrido</th><th scope="col">Guía</th><th scope="col">Fecha</th><th scope="col">Inscritos</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
         </section>
     <div class="modal" id="baja" role="dialog" aria-modal="true" aria-labelledby="t-baja">
       <div class="modal-caja">
-        <h2 id="t-baja">Dar de baja avatar</h2>
+        <h2 id="t-baja">Dar de baja recorrido</h2>
         <p id="baja-registro"></p>
         <p id="error-baja" role="status"></p>
         <div class="campo" style="margin-bottom:1rem"><label for="motivo">Motivo de la baja</label>

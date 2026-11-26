@@ -13,7 +13,7 @@
 | AJAX con jQuery | Operaciones de catálogo y recorrido | Catálogo, administración, visor y métricas | `$.ajax()` para consultas y escrituras; Socket.IO notifica revisiones | XHR observado y misma página tras altas, cambios y avance | Verificado |
 | MySQL y permanencia | Entidades persistentes y asociaciones | Datos y estados recuperados | InnoDB, llaves y restricciones, repositorios parametrizados | Integración y `evidence/reinicio-mysql.txt` | Verificado |
 | Extensión del informe, diagramas, anexos y reproducción | UML definitivo | Reporte, fuentes y README | Capítulo de implementación con diagramas y pruebas | PDF, fuentes LaTeX y ZIP | Verificado |
-| Topología física multinodo descrita en la Actividad 6 | Autoasociación de Servidor | Nodos y estado del visor | Un servicio con nodos lógicos regionales | Sesiones reales en México y Europa; despliegue físico queda fuera del alcance verificado | Alcance documentado |
+| Topología física multinodo descrita en la Actividad 6 | Autoasociación de Servidor | Nodos y estado del visor | Un servicio con nodos lógicos regionales | Sesiones reales en México y Europa; réplica por (reloj, nodo) en prueba unitaria; diferencias justificadas en la sección 9.2 del reporte | Alcance documentado |
 | Panoramas, escenas 3D y audio del prototipo | Avatar y ZonaArqueologica | Mapa, ampliación y narración | SVG esquemático interactivo y síntesis de voz local; las fuentes de la Actividad 6 solo aportaron el mapa y capturas | Visor Chromium y descripción del alcance | Alcance documentado |
 
 Los resultados por suite y el procedimiento de arranque se encuentran en `docs/evidence/` y `README.md`.

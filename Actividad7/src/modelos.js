@@ -404,10 +404,12 @@ export class Servidor {
     this.#sesiones.delete(sesion.id);
     sesion.cerrar();
   }
+  /** Las acciones se identifican por (reloj, nodo): dos nodos pueden emitir el mismo valor de Lamport. */
   replicarEstado(accion) {
     referencia(accion, Accion);
-    if (this.#acciones.has(accion.relojLamport)) return false;
-    this.#acciones.set(accion.relojLamport, accion);
+    const llave = accion.relojLamport + ':' + accion.sesion.servidor.nodo;
+    if (this.#acciones.has(llave)) return false;
+    this.#acciones.set(llave, accion);
     return true;
   }
   sincronizar(otro) {
