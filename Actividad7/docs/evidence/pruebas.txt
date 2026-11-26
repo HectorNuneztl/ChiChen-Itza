@@ -1,22 +1,23 @@
 [Modelo de objetos]
-✔ Usuario es abstracta e implementa perfiles privados con correo normalizado (0.504875ms)
-✔ valida claves, nulos, correo y atributos del avatar (0.152625ms)
-✔ cada participante controla un avatar con propietario único (7.317458ms)
-✔ GuiaTurista hereda la región y protege su colección de especialidades (0.4285ms)
-✔ permisos, acceso y ocupación se verifican al mover un avatar (0.14575ms)
-✔ el recorrido exige itinerario ordenado, guía y cupo compatible (0.267ms)
-✔ la inscripción es única y respeta el cupo y el estado (0.333458ms)
-✔ las transiciones avanzan en orden y preservan el historial (0.196125ms)
-✔ calificaciones y chat cumplen escala, identidad y longitud (0.164542ms)
-✔ los nodos componen sesiones, comprueban capacidad y deduplican acciones (0.396708ms)
-ℹ tests 10
+✔ Usuario es abstracta e implementa perfiles privados con correo normalizado (0.522292ms)
+✔ valida claves, nulos, correo y atributos del avatar (0.140208ms)
+✔ cada participante controla un avatar con propietario único (9.268542ms)
+✔ GuiaTurista hereda la región y protege su colección de especialidades (0.507375ms)
+✔ permisos, acceso y ocupación se verifican al mover un avatar (0.155875ms)
+✔ el recorrido exige itinerario ordenado, guía y cupo compatible (0.277167ms)
+✔ la inscripción es única y respeta el cupo y el estado (0.333708ms)
+✔ las transiciones avanzan en orden y preservan el historial (0.192209ms)
+✔ calificaciones y chat cumplen escala, identidad y longitud (0.169375ms)
+✔ los nodos componen sesiones, comprueban capacidad y deduplican acciones (0.715459ms)
+✔ la réplica distingue acciones con el mismo reloj emitidas por nodos distintos (0.154791ms)
+ℹ tests 11
 ℹ suites 0
-ℹ pass 10
+ℹ pass 11
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 41.773916
+ℹ duration_ms 66.297625
 
 [HTTP, MySQL y Socket.IO]
 ✔ autenticación HTTP, permisos, sesión y origen de las mutaciones (140.404875ms)
