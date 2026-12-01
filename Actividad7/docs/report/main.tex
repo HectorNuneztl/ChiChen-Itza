@@ -19,7 +19,9 @@
 \usepackage{titlesec}
 \usepackage[section,above]{placeins}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 
 \graphicspath{{figuras/}}
 \renewcommand{\topfraction}{0.9}
@@ -74,7 +76,7 @@ Noel Rincón Anaya & 181233 \\ \hline
 
 % =====================================================
 \section{Identificación de objetivos y estándares}
-{\small Las secciones 1 a 8 conservan el informe de diseño de la Actividad 6. En la sección 9 se documenta su implementación y se presentan los resultados de ejecución; la subsección~\ref{sec:cambios} explica en qué puntos la implementación se aparta del diseño distribuido descrito aquí y por qué.}
+{\small Las secciones 1 a 8 conservan el informe de diseño de la Actividad 6. En la sección 9 se documenta su implementación y se presentan los resultados de ejecución, y en la sección~\ref{sec:mejoras} las mejoras de la segunda entrega (Lamport, sincronismo, Socket.IO, Neo4j y Webpack) con sus mediciones; la subsección~\ref{sec:cambios} explica en qué puntos la implementación se aparta del diseño distribuido descrito aquí y por qué.}
 
 \textbf{Objetivo general.} Diseñar e implementar la capa de presentación (HTML y CSS) de un sistema que permita gestionar recorridos virtuales, individuales o en grupo, del sitio arqueológico de Chichén Itzá, en el que cada participante se representa con un avatar cuyo rol determina qué puede hacer y a qué espacios puede entrar, y que opera sobre servidores distribuidos geográficamente.
 
@@ -298,4 +300,5 @@ Hay varias cosas que nos gustaría llevar más lejos. La primera es conectar las
 \end{enumerate}
 
 \input{implementacion.tex}
+\input{mejoras.tex}
 \end{document}

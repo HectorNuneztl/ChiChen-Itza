@@ -1,0 +1,675 @@
+% Segunda parte de la Actividad 7: Lamport, sincronismo, Socket.IO, Neo4j, Webpack y mediciones.
+\clearpage
+\section{Mejoras de la segunda entrega}\label{sec:mejoras}
+
+Después de la primera versión de la Actividad 7 nos quedaron pendientes varias cosas que el diseño de la Actividad 6 sí prometía (sobre todo el reloj de Lamport) y otras que nos pidieron revisar: qué partes del sistema son síncronas y cuáles asíncronas, por qué usamos Socket.IO y no algo de más bajo nivel, si valía la pena meter Neo4j y cómo hacer que el front cargue más rápido con Webpack. En esta sección explicamos cada punto: qué es, por qué lo usamos, cómo funciona dentro de nuestro sistema y cuánto cambia el rendimiento con y sin él.
+
+\textbf{?`Cómo medimos?} Todas las pruebas se corrieron en la misma laptop (Apple M2, 8 GB de RAM, macOS, Node.js 24.12, MySQL 8.4.13 y Neo4j 5.26 en Docker). Los scripts están en la carpeta \cod{bench/} y guardan sus resultados en \cod{bench/resultados/*.json}, así que cualquiera puede repetirlos (Tabla~\ref{tab:bench}). Reportamos la mediana y el percentil 95 (p95) porque el promedio se ve muy afectado por valores raros. Como todo corre en \emph{localhost}, los tiempos absolutos son pequeños; lo que nos importa es la diferencia entre variantes.
+
+\begin{table}[H]
+\centering\small
+\caption{Scripts de medición.}\label{tab:bench}
+\begin{tabularx}{\linewidth}{p{4.9cm}Y}
+\toprule
+\textbf{Comando} & \textbf{Qué mide} \\ \midrule
+\cod{node bench/lamport.js} & Errores de orden causal usando reloj físico vs reloj de Lamport, y el costo de \cod{recibir()}. \\
+\cod{node bench/async.js} & Latencia del servidor con \emph{scrypt} síncrono vs asíncrono, y consultas SQL en serie vs \cod{Promise.all}. \\
+\cod{node bench/transporte.js} & Ida y vuelta de un mensaje con TCP, WebSocket (\cod{ws}), Socket.IO y HTTP. \\
+\cod{node bench/front.js} & Carga de páginas con Playwright: sin/con Webpack y sin/con gzip, en frío y con caché. \\
+\cod{node bench/grafo.js} & Consultas de recomendación en MySQL vs Neo4j con 500, 2\,000 y 8\,000 personas. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, font=\small,
+  caja/.style={draw=black!60,rounded corners=3pt,fill=#1,minimum width=3.4cm,minimum height=1.25cm,align=center},
+  caja/.default=black!5]
+  \node[caja=orange!12] (wp) at (0,2.3) {\textbf{Webpack}\\\scriptsize JS, CSS e imágenes\\\scriptsize $\rightarrow$ \cod{dist/}};
+  \node[caja=blue!8] (nav) at (0,0) {\textbf{Navegador}\\\scriptsize jQuery, SVG\\\scriptsize reloj de Lamport};
+  \node[caja=green!10, minimum height=2.2cm] (srv) at (5.2,0) {\textbf{Node.js (Express)}\\\scriptsize API REST + gzip\\\scriptsize Socket.IO (salas)\\\scriptsize nodos lógicos con\\\scriptsize reloj de Lamport};
+  \node[caja] (my) at (10.4,0.9) {\textbf{MySQL}\\\scriptsize datos y revisión};
+  \node[caja=red!7] (neo) at (10.4,-1.0) {\textbf{Neo4j} (opcional)\\\scriptsize grafo de reservas};
+  \draw[->,thick] (wp) -- node[right,font=\scriptsize]{build} (nav);
+  \draw[<->,thick] (nav.20) -- node[above,font=\scriptsize]{HTTP (AJAX)} (srv.162);
+  \draw[<->,thick,dashed] (nav.-20) -- node[below,font=\scriptsize]{WebSocket} (srv.198);
+  \draw[<->,thick] (srv.15) -- node[above,font=\scriptsize]{SQL} (my.west);
+  \draw[->,thick,dotted] (srv.-15) -- node[below,font=\scriptsize]{copia (Cypher)} (neo.west);
+\end{tikzpicture}
+\caption{Arquitectura de la segunda entrega. En naranja y rojo lo nuevo: el front se compila con Webpack y Neo4j recibe una copia de las reservas.}
+\label{fig:arq2}
+\end{figure}
+
+% =====================================================
+\subsection{Reloj lógico de Lamport}\label{sec:lamport}
+
+\subsubsection*{?`Qué es y por qué lo necesitamos?}
+En un sistema distribuido cada máquina tiene su propio reloj y nunca están perfectamente sincronizados. Si un participante en Madrid manda ``!`Miren la pirámide!'' y la guía en México contesta ``Sí, es El Castillo'', puede pasar que la hora del servidor de México vaya atrasada y la respuesta quede guardada \emph{antes} que la pregunta. Lamport (1978) propuso no usar la hora, sino un contador por proceso con dos reglas:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Evento local o envío:} $L \leftarrow L + 1$, y el mensaje viaja con el valor de $L$.
+  \item \textbf{Recepción de un mensaje con marca $t$:} $L \leftarrow \max(L, t) + 1$.
+\end{enumerate}
+
+Con esto se garantiza que si un evento $a$ ``pasó antes'' que $b$ ($a \rightarrow b$, porque $b$ es la respuesta a $a$ o sucede después en el mismo proceso), entonces $L(a) < L(b)$. Si dos eventos empatan, se desempata con el id del nodo, y así todos los nodos obtienen el \textbf{mismo orden total} sin preguntarle a nadie.
+
+\subsubsection*{Lo que teníamos antes}
+En la primera versión usábamos un contador global en la tabla \cod{reloj} de MySQL (la ``revisión''). Funciona porque hay una sola base de datos que serializa todo, pero en realidad es un \emph{secuenciador central}, no un reloj de Lamport: si hubiera dos servidores con bases separadas ya no serviría. El atributo \cod{relojLamport} de \emph{Accion} solo guardaba esa revisión. Ahora conservamos la revisión (sirve como llave primaria y para saber si una instantánea es vieja) y \textbf{además} cada nodo lógico tiene su propio reloj de Lamport.
+
+\subsubsection*{Cómo está implementado}
+\begin{itemize}[leftmargin=*]
+  \item \cod{src/lamport.js}: clase \cod{RelojLamport} con \cod{tick()}, \cod{recibir(t)} y \cod{comparar(a, b)} (orden total por \cod{(lamport, nodo)}).
+  \item \cod{src/modelos.js}: cada \emph{Servidor} tiene un \cod{\#reloj}. \cod{marcar(t)} aplica la regla 2 cuando llega una acción de un cliente, y \cod{replicarEstado(accion)} aplica la regla 2 cuando llega la réplica de otro nodo. \cod{historial()} regresa las acciones en orden \cod{(lamport, nodo)}.
+  \item \cod{src/recorridos.js}: al aplicar una acción, el nodo de la sesión marca el evento con \cod{marcar()} usando el \cod{lamport} que mandó el cliente, y se guarda en las columnas nuevas \cod{acciones.lamport} y \cod{acciones.nodo}. El chat se ordena por \cod{lamport, nodo}.
+  \item \cod{src/presencia.js}: después del \emph{commit} la acción se replica a los demás nodos (\cod{presencia.replicar}) y el aviso \cod{recorrido:cambio} lleva la marca. Al reiniciar, cada nodo retoma su reloj desde \cod{MAX(lamport)} para no regresar a cero.
+  \item \cod{public/js/visor.js}: el navegador también tiene reloj. Antes de mandar una acción hace $L+1$ y la envía; al recibir la respuesta HTTP o un aviso del socket aplica $\max(L, t) + 1$. Se ve en la barra del visor (``Reloj L'') y en el \emph{tooltip} de cada mensaje.
+\end{itemize}
+
+{\small
+\begin{verbatim}
+export class RelojLamport {
+  #valor;
+  constructor(inicial = 0) { this.#valor = RelojLamport.validar(inicial); }
+  // regla 1: evento local o envío -> suma uno
+  tick() { this.#valor += 1; return this.#valor; }
+  // regla 2: al recibir -> max(local, remoto) + 1
+  recibir(remoto = 0) {
+    this.#valor = Math.max(this.#valor, RelojLamport.validar(remoto)) + 1;
+    return this.#valor;
+  }
+  // orden total: primero el reloj y si empatan se desempata por el id del nodo
+  static comparar(a, b) {
+    return a.lamport - b.lamport || String(a.nodo).localeCompare(String(b.nodo));
+  }
+}
+\end{verbatim}
+}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, font=\small,
+  ev/.style={circle,fill=black,inner sep=1.4pt},
+  et/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  % líneas de tiempo
+  \foreach \y/\n in {0/Visitante (navegador), -1.6/Nodo srv-eu-mad-02, -3.2/Nodo srv-mx-qro-01, -4.8/Guía (navegador)} {
+    \draw[->,gray] (0,\y) -- (13.5,\y);
+    \node[anchor=east,font=\small\bfseries] at (-0.1,\y) {\n};
+  }
+  % visitante manda chat con L=3
+  \node[ev] (a1) at (1,0) {}; \node[et,above] at (a1) {$L=3$ envía};
+  \node[ev] (b1) at (2.6,-1.6) {}; \node[et,below right] at (b1) {$\max(7,3)+1=8$};
+  \draw[->,thick,blue!70] (a1) -- (b1);
+  % nodo eu responde al visitante
+  \node[ev] (a2) at (4.2,0) {}; \node[et,above] at (a2) {$\max(3,8)+1=9$};
+  \draw[->,thick,blue!70,dashed] (b1) -- (a2);
+  % réplica eu -> mx
+  \node[ev] (c1) at (5.2,-3.2) {}; \node[et,below left] at (c1) {$\max(4,8)+1=9$};
+  \draw[->,thick,red!70] (b1) -- (c1);
+  % aviso mx -> guía
+  \node[ev] (d1) at (6.6,-4.8) {}; \node[et,below left] at (d1) {$\max(2,8)+1=10$};
+  \draw[->,thick,red!70,dashed] (b1) .. controls (5,-3) .. (d1);
+  % guía responde con L=11
+  \node[ev] (d2) at (8.4,-4.8) {}; \node[et,below right] at (d2) {$L=11$ envía};
+  \node[ev] (c2) at (9.6,-3.2) {}; \node[et,below right] at (c2) {$\max(9,11)+1=12$};
+  \draw[->,thick,green!50!black] (d2) -- (c2);
+  % réplica mx -> eu y aviso al visitante
+  \node[ev] (b2) at (11,-1.6) {}; \node[et,below right] at (b2) {$\max(8,12)+1=13$};
+  \draw[->,thick,green!50!black] (c2) -- (b2);
+  \node[ev] (a3) at (12.4,0) {}; \node[et,above] at (a3) {$\max(9,12)+1=13$};
+  \draw[->,thick,green!50!black,dashed] (c2) .. controls (11,-1) .. (a3);
+\end{tikzpicture}
+\caption{Diagrama espacio--tiempo de un intercambio de chat. Aunque el nodo de México iba en 4 y el de Europa en 7, la respuesta de la guía (12) siempre queda después de la pregunta del visitante (8).}
+\label{fig:lamport}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, lifeline/.style={densely dashed,gray}, paso/.style={font=\scriptsize,fill=white,inner sep=2pt}]
+  \node[font=\small\bfseries] at (0,0) {Visitante};
+  \node[font=\small\bfseries,align=center] at (4.2,0) {Nodo lógico\\srv-eu};
+  \node[font=\small\bfseries] at (8,0) {MySQL};
+  \node[font=\small\bfseries,align=center] at (11,0) {Nodo lógico\\srv-mx};
+  \node[font=\small\bfseries] at (14.5,0) {Guía};
+  \foreach \x in {0,4.2,8,11,14.5} {\draw[lifeline] (\x,-.5) -- (\x,-6.0);}
+  \draw[->] (0,-.9) -- node[paso,above]{POST CHAT, lamport=3} (4.2,-.9);
+  \draw[->] (4.2,-1.4) -- node[paso,above]{L=max(7,3)+1=8} (4.2,-1.4);
+  \draw[->] (4.2,-1.9) -- node[paso,above]{INSERT (revisión, L=8, nodo)} (8,-1.9);
+  \draw[->,dashed] (8,-2.5) -- node[paso,above]{COMMIT} (4.2,-2.5);
+  \draw[->,dashed] (4.2,-3.1) -- node[paso,above]{201 \{revision, lamport: 8\}} (0,-3.1);
+  \draw[->] (4.2,-3.7) -- node[paso,above]{replicar(acción)} (11,-3.7);
+  \draw[->] (11,-4.3) -- node[paso,above]{L=max(4,8)+1=9} (11,-4.3);
+  \draw[->,dashed] (4.2,-4.9) -- node[paso,above]{recorrido:cambio \{revision, lamport: 8\}} (14.5,-4.9);
+  \draw[->] (14.5,-5.5) -- node[paso,above]{GET instantánea y L=max(L,8)+1} (8,-5.5);
+\end{tikzpicture}
+\caption{Secuencia de una acción con marcas de Lamport. La marca viaja en la respuesta HTTP, en la réplica entre nodos y en el aviso por Socket.IO.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{../evidence/06-visor-reloj-lamport-webpack.png}
+\caption{Visor compilado con Webpack durante la prueba de navegador. En la barra se ve el nodo (\cod{srv-eu-mad-02}) y el reloj de Lamport del cliente (1086: la prueba de integración había mandado una marca de 1000 y los nodos la propagaron).}
+\end{figure}
+
+\subsubsection*{Resultados}
+Para ver qué pasa \emph{sin} Lamport hicimos una simulación (\cod{bench/lamport.js}) con tres nodos que se mandan 3\,000 mensajes con retrasos de red de 5 a 80 ms. A dos de los nodos les desfasamos el reloj físico hasta cierto número de milisegundos. Luego contamos cuántas veces, ordenando por hora física, la recepción de un mensaje queda \emph{antes} que su envío (algo imposible en la realidad).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\linewidth,height=5.6cm,xlabel={Desfase máximo entre relojes físicos (ms)},ylabel={Mensajes en desorden (\%)},
+  xmin=0,xmax=400,ymin=0,ymax=50,grid=major,grid style={gray!25},legend style={font=\small,at={(0.97,0.1)},anchor=south east},
+  xtick={0,50,100,200,400}]
+\addplot[very thick,red!70,mark=*] coordinates {(0,0) (10,0.2) (25,4.03) (50,10.9) (100,23.77) (200,38.17) (400,44.73)};
+\addlegendentry{Orden por reloj físico}
+\addplot[very thick,blue!70,mark=square*] coordinates {(0,0) (10,0) (25,0) (50,0) (100,0) (200,0) (400,0)};
+\addlegendentry{Orden por Lamport (lamport, nodo)}
+\end{axis}
+\end{tikzpicture}
+\caption{Con solo 50 ms de desfase, casi 11\,\% de los mensajes quedan en desorden si se usa la hora; con Lamport nunca pasa.}
+\label{fig:lamport-graf}
+\end{figure}
+
+El costo es casi nada: un \cod{recibir()} tarda en promedio \textbf{7.1 ns} (5 millones de llamadas) y por cada acción solo guardamos 8 bytes más en MySQL (\cod{BIGINT}) y el id del nodo. Las pruebas \cod{tests/lamport.test.js} verifican las dos reglas, la propiedad $a \rightarrow b \Rightarrow L(a) < L(b)$, el desempate por nodo y que dos nodos que se replican mutuamente terminan con el mismo historial. En la prueba de integración se manda una acción con \cod{lamport: 1000} y comprobamos que el nodo responde con un valor mayor, que la siguiente acción del guía (en otro nodo) queda todavía después y que todas las filas tienen \cod{(lamport, nodo)}.
+
+\textbf{Limitación honesta.} Lamport da un orden total que respeta la causalidad, pero no sirve para saber si dos eventos fueron \emph{concurrentes} (para eso se necesitarían relojes vectoriales). En nuestro caso no lo necesitamos porque las reglas del recorrido (cupo, zona siguiente) se siguen validando dentro de la transacción de MySQL.
+
+% =====================================================
+\subsection{Sincronismo y asincronismo en el sistema}\label{sec:async}
+
+\subsubsection*{Conceptos}
+Una operación es \textbf{síncrona} cuando quien la pide se queda esperando hasta tener la respuesta, y \textbf{asíncrona} cuando sigue haciendo otras cosas y la respuesta llega después (por un \emph{callback}, una promesa o un evento). En sistemas distribuidos también se habla de comunicación síncrona (petición--respuesta, como HTTP) contra comunicación asíncrona (mensajes o eventos que llegan cuando llegan, como Socket.IO).
+
+Node.js tiene \textbf{un solo hilo} para nuestro código. Si una función tarda 30 ms en calcular algo, durante esos 30 ms el servidor no atiende a nadie más. Por eso todo lo que espera (red, disco, base de datos, criptografía pesada) se hace de forma asíncrona: el trabajo se manda al sistema operativo o al \emph{thread pool} de libuv y el \emph{event loop} sigue atendiendo.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, font=\small,
+  caja/.style={draw=black!60,rounded corners=3pt,fill=#1,minimum height=1cm,align=center},caja/.default=black!5]
+  \node[caja=blue!8,minimum width=3.2cm] (js) at (0,0) {\textbf{Hilo de JS}\\\scriptsize rutas de Express,\\\scriptsize eventos de Socket.IO};
+  \node[caja=yellow!15,minimum width=3.6cm,minimum height=2.6cm] (loop) at (5,0) {\textbf{Event loop}\\[2pt]\scriptsize timers $\rightarrow$ I/O $\rightarrow$\\\scriptsize setImmediate $\rightarrow$ close\\[2pt]\scriptsize (+ microtareas:\\\scriptsize promesas / await)};
+  \node[caja=green!10,minimum width=3.4cm] (pool) at (10,1.1) {\textbf{Thread pool (4)}\\\scriptsize scrypt, fs, DNS};
+  \node[caja=green!10,minimum width=3.4cm] (so) at (10,-1.1) {\textbf{Sistema operativo}\\\scriptsize sockets TCP: HTTP,\\\scriptsize WebSocket, MySQL};
+  \draw[->,thick] (js.20) -- node[above,font=\scriptsize]{await / callback} (loop.165);
+  \draw[->,thick] (loop.195) -- node[below,font=\scriptsize]{ejecuta callback} (js.-20);
+  \draw[->,thick] (loop.15) -- node[above,font=\scriptsize,sloped]{trabajo pesado} (pool.west);
+  \draw[->,thick] (loop.-15) -- node[below,font=\scriptsize,sloped]{epoll / kqueue} (so.west);
+\end{tikzpicture}
+\caption{Cómo Node.js atiende muchas conexiones con un hilo: lo que espera se delega y el resultado regresa como callback.}
+\end{figure}
+
+\subsubsection*{Qué es síncrono y qué es asíncrono en nuestro sistema}
+
+\begin{table}[H]
+\centering\small
+\caption{Puntos síncronos y asíncronos del sistema y por qué están así.}\label{tab:sync}
+\begin{tabularx}{\linewidth}{p{3.6cm}p{1.8cm}Y}
+\toprule
+\textbf{Parte} & \textbf{Tipo} & \textbf{Por qué} \\ \midrule
+Acciones del visor (\cod{POST /acciones}) & Síncrona (petición--respuesta) & El que hace la acción necesita saber \emph{ya} si fue válida (cupo, zona, permisos) para mostrar el error. HTTP le da una respuesta con código 201/409/403. \\
+Transacción de escritura (\cod{bd.escribir}) & Síncrona entre escrituras & Se bloquea la fila \cod{reloj} con \cod{FOR UPDATE}, así que dos escrituras que compiten por el cupo se forman en fila. Es a propósito: preferimos consistencia a paralelismo en ese punto. \\
+Aviso a los demás (\cod{recorrido:cambio}) & Asíncrona (push) & Los otros participantes no pidieron nada; el servidor les avisa por WebSocket cuando hay \emph{commit}. Cada uno pide su instantánea cuando le llega el aviso. \\
+Recargas del visor (\cod{refrescar()}) & Asíncrona con fusión & Si llegan 5 avisos seguidos, solo se hace una petición más (\cod{pendiente}). Así no se satura el servidor. \\
+Lecturas (\cod{verRecorrido}, \cod{estadisticas}) & Asíncrona en paralelo & Varias consultas con \cod{Promise.all} en lugar de una por una. \\
+Contraseñas (\cod{scrypt}) & Asíncrona (thread pool) & \emph{scrypt} tarda $\sim$25 ms a propósito. Si fuera síncrono bloquearía al servidor completo (ver Figura~\ref{fig:scrypt}). \\
+Latencia y presencia & Asíncrona con ack & Cada 4 s el visor manda \cod{sesion:latencia} con \emph{acknowledgement} y mide cuánto tardó en volver. \\
+Copia a Neo4j & Asíncrona con \emph{debounce} & Se agenda 500 ms después del \emph{commit}; si Neo4j está lento o caído no retrasa la respuesta al usuario. \\
+Arranque (\cod{server.js}) & Síncrona (await) & No tiene sentido abrir el puerto si MySQL no contesta, así que se espera. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, lifeline/.style={densely dashed,gray}, paso/.style={font=\scriptsize,fill=white,inner sep=2pt}]
+  \node[font=\small\bfseries] at (0,0) {Guía};
+  \node[font=\small\bfseries] at (4,0) {Servidor};
+  \node[font=\small\bfseries] at (8,0) {Visitante A};
+  \node[font=\small\bfseries] at (11.5,0) {Visitante B};
+  \foreach \x in {0,4,8,11.5} {\draw[lifeline] (\x,-.4) -- (\x,-4.3);}
+  \fill[blue!8] (-0.6,-0.65) rectangle (4.6,-2.05);
+  \node[font=\scriptsize\bfseries,blue!60!black,anchor=west] at (-0.6,-0.5) {síncrono};
+  \draw[->] (0,-1.0) -- node[paso,above]{POST MOVER} (4,-1.0);
+  \draw[->,dashed] (4,-1.75) -- node[paso,above]{201 (espera la respuesta)} (0,-1.75);
+  \fill[orange!10] (3.4,-2.35) rectangle (12.1,-4.2);
+  \node[font=\scriptsize\bfseries,orange!60!black,anchor=west] at (3.4,-2.2) {asíncrono};
+  \draw[->,dashed] (4,-2.7) -- node[paso,above]{push: recorrido:cambio} (8,-2.7);
+  \draw[->,dashed] (4,-3.0) -- node[paso,below,pos=.8]{push} (11.5,-3.0);
+  \draw[->] (8,-3.8) -- node[paso,above]{GET (cuando quiera)} (4,-3.8);
+\end{tikzpicture}
+\caption{La misma operación combina los dos estilos: quien actúa espera su respuesta; los demás reciben un aviso asíncrono.}
+\end{figure}
+
+\subsubsection*{Comparación 1: \emph{scrypt} síncrono vs asíncrono}
+Montamos un servidor con dos rutas: \cod{/login} (calcula \emph{scrypt} como en \cod{identidad.js}) y \cod{/ping} (contesta al instante). Durante 3 segundos, 8 clientes hacen login sin parar y otro cliente hace pings. Solo cambiamos \cod{scryptSync} por \cod{scrypt} con promesa.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\linewidth,height=5.2cm,ymode=log,log origin=infty,ymin=0.01,ymax=2000,
+  symbolic x coords={Mediana,p95},xtick=data,ylabel={Latencia de /ping (ms, log)},point meta=rawy,
+  every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=3},
+  bar width=14pt,enlarge x limits=0.45,legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=2},
+  nodes near coords,nodes near coords style={font=\scriptsize}]
+\addplot[fill=red!55] coordinates {(Mediana,213.2) (p95,563.2)};
+\addplot[fill=blue!55] coordinates {(Mediana,0.048) (p95,0.165)};
+\legend{scryptSync,scrypt async}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\linewidth,height=5.2cm,ymin=0,ymax=140,
+  symbolic x coords={scryptSync,scrypt async},xtick=data,ylabel={Logins por segundo},
+  bar width=22pt,enlarge x limits=0.5,nodes near coords,nodes near coords style={font=\scriptsize}]
+\addplot[fill=green!45!black!60] coordinates {(scryptSync,38.3) (scrypt async,116.7)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Con la versión síncrona un simple \cod{/ping} tarda 213 ms (mediana) porque espera a que terminen los hashes; con la asíncrona tarda 0.05 ms y además se atienden 3 veces más logins porque el \emph{thread pool} usa 4 núcleos.}
+\label{fig:scrypt}
+\end{figure}
+
+Lo más impresionante fue que en 3 segundos el cliente de ping solo alcanzó a hacer \textbf{13 pings} con la versión síncrona, contra \textbf{36\,834} con la asíncrona. En un sistema con chat y presencia en vivo, eso significaría que mientras alguien inicia sesión todo el recorrido se ``congela''.
+
+\subsubsection*{Comparación 2: consultas en serie vs \texttt{Promise.all}}
+\cod{estadisticas()} hace 6 consultas independientes. Las corrimos 150 veces de tres formas: una por una con \cod{await}, todas con \cod{Promise.all} sobre la misma conexión, y con \cod{Promise.all} sobre el \emph{pool} de 8 conexiones.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.75\linewidth,height=4.4cm,xmin=0,xmax=6.4,xlabel={Tiempo por lote de 6 consultas (ms)},
+  symbolic y coords={pool,una,serie},ytick={pool,una,serie},yticklabels={Pool de 8 + Promise.all,1 conexión + Promise.all,En serie (await)},
+  bar width=10pt,nodes near coords,nodes near coords style={font=\scriptsize},legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=2},
+  enlarge y limits=0.3,y tick label style={font=\small}]
+\addplot[fill=blue!50] coordinates {(4.612,serie) (4.087,una) (3.198,pool)};
+\addplot[fill=orange!60] coordinates {(5.373,serie) (4.761,una) (5.076,pool)};
+\legend{Mediana,p95}
+\end{axis}
+\end{tikzpicture}
+\caption{Con el \emph{pool} se ahorra un 31\,\% en la mediana. Con una sola conexión casi no cambia, porque MySQL atiende una consulta a la vez por conexión.}
+\label{fig:promise}
+\end{figure}
+
+Aquí aprendimos algo: \cod{Promise.all} por sí solo no hace magia. En \cod{bd.leer()} usamos una sola conexión porque queremos una \emph{instantánea consistente} (\cod{START TRANSACTION WITH CONSISTENT SNAPSHOT}), y ahí la ganancia es pequeña (11\,\%, solo nos ahorramos idas y vueltas del event loop). Decidimos dejarlo así porque es más importante que el visor no vea datos mezclados de dos momentos distintos.
+
+% =====================================================
+\subsection{Socket.IO: por qué lo usamos y qué alternativas de más bajo nivel había}\label{sec:socketio}
+
+\subsubsection*{El problema}
+HTTP es petición--respuesta: el servidor no le puede hablar al navegador si el navegador no preguntó. Para que todos vean al guía avanzar, alguien tiene que \emph{empujar} el aviso. Las opciones, de más bajo a más alto nivel, son:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, capa/.style={draw=black!60,fill=#1,minimum width=7.2cm,minimum height=0.75cm,align=center}]
+  \node[capa=red!8] (tcp) at (0,0) {\textbf{TCP} (módulo \cod{net}): flujo de bytes, sin mensajes};
+  \node[capa=orange!10,above=0pt of tcp] (http) {\textbf{HTTP/1.1} \emph{Upgrade} (handshake)};
+  \node[capa=yellow!15,above=0pt of http] (ws) {\textbf{WebSocket} RFC 6455 (librería \cod{ws}): tramas};
+  \node[capa=green!10,above=0pt of ws] (eio) {\textbf{Engine.IO}: heartbeat, \emph{fallback} a long polling};
+  \node[capa=blue!8,above=0pt of eio] (sio) {\textbf{Socket.IO}: eventos, salas, ack, reconexión};
+  \node[anchor=west,font=\scriptsize,align=left] at (4,1.9) {lo que usamos\\en \cod{presencia.js}};
+  \draw[<-,thick] (3.65,3) -- (4,2.1);
+  \node[anchor=west,font=\scriptsize,align=left] at (4,0) {lo que tendríamos\\que programar a mano};
+\end{tikzpicture}
+\caption{Capas debajo de Socket.IO.}
+\label{fig:capas}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Alternativas para comunicación en tiempo real.}\label{tab:alternativas-ws}
+\begin{tabularx}{\linewidth}{p{2.6cm}p{2.4cm}YY}
+\toprule
+\textbf{Opción} & \textbf{Nivel} & \textbf{Ventajas} & \textbf{Desventajas para nuestro caso} \\ \midrule
+Sockets TCP (\cod{net}) & Transporte & Lo más rápido y ligero. Control total. & \textbf{Los navegadores no pueden abrir sockets TCP.} Además hay que inventar cómo separar mensajes (TCP es un flujo de bytes), la autenticación y la reconexión. \\
+WebSocket puro (\cod{ws}) & Aplicación (RFC 6455) & Bidireccional, funciona en todos los navegadores, casi igual de rápido que TCP. & Solo manda tramas. Salas, \emph{acknowledgements}, reconexión con espera exponencial, \emph{heartbeat} y \emph{fallback} se tienen que programar. \\
+Server-Sent Events & HTTP & Muy simple, reconecta solo. & Solo del servidor al cliente; los acks y la latencia irían por otro canal. \\
+Long polling & HTTP & Funciona hasta con proxies viejos. & Una petición HTTP por mensaje: más latencia y muchos bytes de cabeceras. \\
+WebRTC / WebTransport & UDP/QUIC & Muy baja latencia, ideal para audio y video. & Mucha complejidad (STUN/TURN, certificados) para mandar avisos pequeños. \\
+\textbf{Socket.IO} & Sobre WebSocket & Eventos con nombre, \textbf{salas por recorrido}, \textbf{acks} (\cod{recorrido:entrar}), \textbf{reconexión automática}, \emph{middleware} de autenticación con la cookie y \emph{fallback} a long polling. & Agrega unos bytes por mensaje y un cliente de 41 KB. Necesita su propio cliente (no es WebSocket ``puro''). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection*{Por qué Socket.IO}
+Lo usamos porque casi todo lo que necesitábamos ya viene hecho y probado: (1) \cod{socket.join('recorrido:'+id)} y \cod{io.to(sala).emit()} nos dan el aislamiento por recorrido, que la prueba de integración verifica (un tercero nunca recibe avisos de otra sala); (2) el \emph{ack} de \cod{recorrido:entrar} nos dice si el servidor aceptó la entrada o por qué no; (3) cuando se cae la red el cliente se reconecta solo y nuestro código de \cod{connect} vuelve a entrar a la sala; (4) \cod{io.use()} nos deja validar la cookie antes de aceptar el socket, y (5) si una red bloquea WebSocket sigue funcionando con long polling. Hacer todo esto sobre \cod{ws} nos habría costado varios cientos de líneas y más pruebas.
+
+\subsubsection*{Medición}
+En \cod{bench/transporte.js} mandamos 2\,000 veces el mismo aviso que usa el sistema (71 bytes de JSON) y esperamos la respuesta. También contamos los bytes que pasaron por el socket TCP del servidor (ida + vuelta).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.5\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.82\linewidth,height=5.6cm,xmode=log,log origin=infty,xmin=0.01,xmax=12,
+  xlabel={Ida y vuelta (ms, log)},symbolic y coords={HTTP POST,SIO polling,Socket.IO ws,WebSocket ws,TCP crudo},ytick=data,
+  bar width=7pt,enlarge y limits=0.15,legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=2},y tick label style={font=\scriptsize}]
+\addplot[fill=blue!50] coordinates {(0.025,TCP crudo) (0.030,WebSocket ws) (0.048,Socket.IO ws) (2.531,SIO polling) (0.102,HTTP POST)};
+\addplot[fill=orange!60] coordinates {(0.053,TCP crudo) (0.047,WebSocket ws) (0.074,Socket.IO ws) (3.755,SIO polling) (0.171,HTTP POST)};
+\legend{Mediana,p95}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.47\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.82\linewidth,height=5.6cm,xmin=0,xmax=1150,
+  xlabel={Bytes en el cable por mensaje},symbolic y coords={HTTP POST,SIO polling,Socket.IO ws,WebSocket ws,TCP crudo},ytick=data,
+  bar width=9pt,enlarge y limits=0.15,y tick label style={font=\scriptsize},nodes near coords,nodes near coords style={font=\scriptsize}]
+\addplot[fill=gray!55] coordinates {(151.2,TCP crudo) (157.5,WebSocket ws) (198.9,Socket.IO ws) (956.5,SIO polling) (520,HTTP POST)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Latencia y bytes por mensaje. Socket.IO sobre WebSocket queda muy cerca de TCP crudo (0.048 vs 0.025 ms) y usa 2.6 veces menos bytes que hacer un POST por mensaje.}
+\label{fig:transporte}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Resultados de \cod{bench/transporte.js} (2\,000 mensajes).}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Transporte} & \textbf{Conexión (ms)} & \textbf{Mediana (ms)} & \textbf{p95 (ms)} & \textbf{Bytes/mensaje} \\ \midrule
+TCP crudo (\cod{net}) & 0.75 & 0.025 & 0.053 & 151 \\
+WebSocket (\cod{ws}) & 3.73 & 0.030 & 0.047 & 158 \\
+Socket.IO (websocket) & 6.38 & 0.048 & 0.074 & 199 \\
+Socket.IO (long polling) & 5.59 & 2.531 & 3.755 & 957 \\
+HTTP POST (\cod{fetch}) & -- & 0.102 & 0.171 & 520 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En números: Socket.IO agrega unos 18 microsegundos y $\sim$40 bytes por mensaje sobre WebSocket puro (el prefijo \cod{42[``evento'',...]} y el id del ack). Con un recorrido de 40 personas y unos pocos avisos por minuto eso no se nota, y a cambio nos ahorramos programar salas, acks y reconexión. Lo que sí confirmamos es que \textbf{hay que forzar WebSocket} cuando se pueda: el long polling es 50 veces más lento y por eso el visor pide \cod{transports: ['websocket', 'polling']}.
+
+% =====================================================
+\subsection{Neo4j: ?`se podía implementar fácil?}\label{sec:neo4j}
+
+\subsubsection*{Qué es y para qué nos sirve}
+Neo4j es una base de datos de grafos: guarda \emph{nodos} y \emph{relaciones} y las consultas (en el lenguaje Cypher) siguen relaciones en lugar de hacer \cod{JOIN}s. Nuestro dominio tiene partes que son naturalmente un grafo: participantes que reservan recorridos, recorridos que visitan zonas y guías que conocen zonas. La pregunta ``?`qué otros recorridos reservaron las personas que fueron a los mismos recorridos que yo?'' es un recorrido de 3 saltos en el grafo.
+
+\subsubsection*{Decisión}
+Sí lo implementamos, pero como \textbf{complemento opcional} y no como reemplazo de MySQL. Las razones para \emph{no} migrar todo a Neo4j fueron:
+\begin{itemize}[leftmargin=*]
+  \item Las reglas importantes (cupo, una calificación por persona, llaves foráneas, \cod{CHECK}) ya están en MySQL y funcionan con transacciones y bloqueos. En Neo4j Community no hay \cod{CHECK} ni llaves foráneas y tendríamos que reescribir esas validaciones.
+  \item El reloj de revisiones con \cod{SELECT ... FOR UPDATE} que serializa las escrituras no tiene un equivalente directo tan simple.
+  \item Tendríamos que reescribir los 9 módulos de acceso y todas las pruebas.
+\end{itemize}
+
+Lo que sí resultó sencillo (unas 100 líneas en \cod{src/grafo.js}) fue mantener una \textbf{copia de lectura} en Neo4j y usarla para una función nueva: \textbf{recorridos recomendados} en el catálogo (\cod{GET /api/recomendaciones}). Si no se configura \cod{NEO4J\_URI}, o Neo4j se cae, la misma recomendación se calcula con SQL, así que la página nunca se rompe.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, font=\small,
+  np/.style={circle,draw=blue!60,fill=blue!10,minimum size=1.15cm,align=center,font=\scriptsize},
+  nr/.style={rounded corners=3pt,draw=orange!70,fill=orange!12,minimum width=1.9cm,minimum height=.8cm,align=center,font=\scriptsize},
+  nz/.style={diamond,draw=green!50!black,fill=green!10,aspect=1.6,inner sep=1pt,align=center,font=\scriptsize}]
+  \node[np] (yo) at (0,0) {Julia\\(yo)};
+  \node[np] (ana) at (0,-3) {Aiko};
+  \node[nr] (r1) at (2.8,-0.8) {Gran Plaza};
+  \node[nz] (z2) at (2.8,1.4) {El\\Castillo};
+  \node[nr] (r2) at (7,0) {Observatorio};
+  \node[nr] (r3) at (7,-3) {Juego de Pelota};
+  \node[nz] (z1) at (10.4,0) {El\\Caracol};
+  \node[np] (g) at (10.4,-3) {Itzel\\(guía)};
+  \draw[->,thick,blue!60] (yo) -- node[above,sloped,font=\tiny]{RESERVO} (r1);
+  \draw[->,thick,blue!60] (ana) -- node[above,sloped,font=\tiny]{RESERVO} (r1);
+  \draw[->,thick,blue!60] (ana) -- node[below,font=\tiny]{RESERVO} (r3);
+  \draw[->,thick,blue!60,dashed] (ana) -- node[below,sloped,pos=.62,font=\tiny]{RESERVO} (r2);
+  \draw[->,green!50!black] (r1) -- node[right,font=\tiny]{VISITA} (z2);
+  \draw[->,green!50!black] (r2) -- node[above,font=\tiny]{VISITA} (z1);
+  \draw[->,red!60] (g) -- node[right,font=\tiny]{CONOCE} (z1);
+  \draw[->,red!60] (g) -- node[below,font=\tiny]{DIRIGE} (r3);
+\end{tikzpicture}
+\caption{Modelo de grafo. A Julia se le recomiendan Observatorio y Juego de Pelota porque Aiko, que fue con ella a la Gran Plaza, los reservó.}
+\label{fig:grafo}
+\end{figure}
+
+{\small
+\begin{verbatim}
+-- MySQL: tres auto-JOIN sobre inscripciones
+SELECT r.id, r.nombre, COUNT(DISTINCT o2.participante) AS afinidad
+FROM inscripciones mia
+JOIN inscripciones o1 ON o1.recorrido = mia.recorrido
+                     AND o1.participante <> mia.participante
+JOIN inscripciones o2 ON o2.participante = o1.participante
+                     AND o2.recorrido <> mia.recorrido
+JOIN recorridos r ON r.id = o2.recorrido AND r.estado = 'PROGRAMADO'
+WHERE mia.participante = ? AND NOT EXISTS (...)
+GROUP BY r.id, r.nombre ORDER BY afinidad DESC LIMIT 5
+
+// Neo4j (Cypher): se lee casi como la frase en español
+MATCH (yo:Participante {id: $usuario})-[:RESERVO]->(:Recorrido)
+      <-[:RESERVO]-(otro:Participante)-[:RESERVO]->(rec:Recorrido {estado: 'PROGRAMADO'})
+WHERE NOT (yo)-[:RESERVO]->(rec)
+RETURN rec.id, rec.nombre, count(DISTINCT otro) AS afinidad ORDER BY afinidad DESC LIMIT 5
+\end{verbatim}
+}
+
+\textbf{Cómo se mantiene al día.} En \cod{app.js} envolvimos \cod{bd.escribir}: después de cada \emph{commit} se llama \cod{grafo.programar()}, que espera 500 ms (si llegan varios cambios juntos solo sincroniza una vez) y luego copia zonas, recorridos, itinerarios, reservas y especialidades dentro de una sola transacción de Neo4j. Como son pocos datos, rehacer la copia completa es más simple y más seguro que copiar solo los cambios. La prueba de integración fuerza la sincronización y comprueba que Neo4j y MySQL regresan los mismos recorridos recomendados. Para levantarlo: \cod{docker compose -{}-profile grafo up -d} y llenar \cod{NEO4J\_URI} en \cod{.env}.
+
+\subsubsection*{Medición: MySQL vs Neo4j}
+Con los datos de demostración (unas decenas de reservas) las dos consultas tardan 1--2 ms y no hay diferencia. Para ver cuándo conviene, \cod{bench/grafo.js} genera datos sintéticos (cada persona reserva 5 recorridos, algunos mucho más populares que otros) y mide 40 consultas de recomendación (2 saltos de personas) y una de ``amigos de amigos'' (3 saltos).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=5.4cm,xmode=log,ymode=log,xlabel={Personas (log)},ylabel={Mediana (ms, log)},
+  title={\small Recomendación (2 saltos)},xtick={500,2000,8000},xticklabels={500,2\,000,8\,000},grid=major,grid style={gray!25},
+  legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west},ymin=1,ymax=600]
+\addplot[very thick,blue!70,mark=*] coordinates {(500,13.572) (2000,61.824) (8000,267.084)};
+\addplot[very thick,red!70,mark=square*] coordinates {(500,9.542) (2000,6.179) (8000,5.998)};
+\legend{MySQL,Neo4j}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=5.4cm,xmode=log,ymode=log,xlabel={Personas (log)},ylabel={Mediana (ms, log)},
+  title={\small Amigos de amigos (3 saltos)},xtick={500,2000,8000},xticklabels={500,2\,000,8\,000},grid=major,grid style={gray!25},
+  legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west},ymin=1,ymax=600]
+\addplot[very thick,blue!70,mark=*] coordinates {(500,78.728) (2000,121.066) (8000,354.493)};
+\addplot[very thick,red!70,mark=square*] coordinates {(500,24.58) (2000,19.88) (8000,53.696)};
+\legend{MySQL,Neo4j}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{MySQL crece casi lineal con el tamaño (cada JOIN multiplica filas) mientras que Neo4j solo recorre los vecinos del usuario. Con 8\,000 personas Neo4j es 44 veces más rápido en la recomendación.}
+\label{fig:neo4j}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Resultados de \cod{bench/grafo.js} (medianas en ms).}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Carga}} & \multicolumn{2}{c}{\textbf{2 saltos}} & \multicolumn{2}{c}{\textbf{3 saltos}} \\
+\textbf{Personas} & \textbf{Reservas} & \textbf{MySQL} & \textbf{Neo4j} & \textbf{MySQL} & \textbf{Neo4j} & \textbf{MySQL} & \textbf{Neo4j} \\ \midrule
+500 & 2\,500 & 52 & 516 & 13.6 & 9.5 & 78.7 & 24.6 \\
+2\,000 & 10\,000 & 124 & 467 & 61.8 & 6.2 & 121.1 & 19.9 \\
+8\,000 & 40\,000 & 295 & 1\,218 & 267.1 & 6.0 & 354.5 & 53.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La otra cara: \textbf{cargar} los datos en Neo4j es 4 a 10 veces más lento que en MySQL, y es otro servicio que hay que mantener (unos 500 MB de RAM en Docker). Por eso nuestra conclusión es que, para el tamaño de este proyecto, Neo4j es \emph{opcional}: vale la pena solo para consultas de relaciones (recomendaciones, ``quién conoce a quién'') y cuando los datos crecen; para todo lo transaccional seguimos con MySQL.
+
+% =====================================================
+\subsection{Webpack en el front-end}\label{sec:webpack}
+
+\subsubsection*{Qué hace}
+Antes cada página cargaba 4 o 5 archivos sueltos: \cod{estilos.css}, \cod{actividad7.css}, jQuery, \cod{comun.js}, el script de la página y, en el visor, \cod{/socket.io/socket.io.js}. Los archivos llevaban comentarios y espacios, no tenían caché larga (cada visita preguntaba al servidor si habían cambiado) y los íconos SVG estaban copiados dentro de cada HTML. Webpack toma todo eso y genera una carpeta \cod{dist/} optimizada.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, font=\small,
+  ent/.style={draw=black!50,fill=black!4,rounded corners=2pt,minimum width=2.9cm,minimum height=.62cm,font=\scriptsize,align=center},
+  proc/.style={draw=orange!70,fill=orange!10,rounded corners=3pt,minimum width=3.2cm,minimum height=.7cm,font=\scriptsize,align=center},
+  sal/.style={draw=green!50!black,fill=green!8,rounded corners=2pt,minimum width=3.6cm,minimum height=.62cm,font=\scriptsize,align=center}, every node/.append style={font=\scriptsize}]
+  \node[ent] (h) at (0,2) {\texttt{public/*.html} (10)};
+  \node[ent] (c) at (0,1) {\texttt{public/css/*.css} (2)};
+  \node[ent] (j) at (0,0) {\texttt{public/js/*.js} (6)};
+  \node[ent] (n) at (0,-1) {jquery, socket.io-client};
+  \node[ent] (i) at (0,-2) {\texttt{public/img/*.svg} (3)};
+  \node[proc] (p1) at (5,2) {html-loader + HtmlWebpackPlugin};
+  \node[proc] (p2) at (5,1) {css-loader + MiniCssExtract\\+ CssMinimizer};
+  \node[proc] (p3) at (5,-0.5) {ProvidePlugin + Terser\\+ splitChunks};
+  \node[proc] (p4) at (5,-2) {asset (inline $<$4 KB)\\+ ImageMinimizer (svgo)};
+  \node[sal] (s1) at (10.2,2) {HTML minificado\\con \texttt{<script defer>}};
+  \node[sal] (s2) at (10.2,1) {\texttt{estilos.[hash].css} (1 archivo)};
+  \node[sal] (s3) at (10.2,0) {\texttt{inicio/recorrido/...[hash].js}};
+  \node[sal] (s4) at (10.2,-1) {\texttt{jquery.[hash].js}\\\texttt{socketio.[hash].js}};
+  \node[sal] (s5) at (10.2,-2) {SVG optimizado como \emph{data URI}};
+  \draw[->] (h) -- (p1); \draw[->] (c) -- (p2); \draw[->] (j) -- (p3); \draw[->] (n) -- (p3); \draw[->] (i) -- (p4);
+  \draw[->] (p1) -- (s1); \draw[->] (p2) -- (s2); \draw[->] (p3) -- (s3); \draw[->] (p3) -- (s4); \draw[->] (p4) -- (s5);
+\end{tikzpicture}
+\caption{Flujo de \cod{npm run build}. Cada página tiene su \emph{entry} en \cod{front/} que importa los CSS y sus scripts.}
+\end{figure}
+
+\subsubsection*{Cómo lo configuramos}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Entradas por página} (\cod{front/inicio.js}, \cod{front/recorrido.js}, etc.): importan \cod{front/base.js} (los dos CSS y \cod{comun.js}) y el script de la página. No tuvimos que cambiar el código de \cod{public/js}: \cod{ProvidePlugin} inyecta \cod{\$} (jQuery) e \cod{io} (Socket.IO) donde se usan.
+  \item \textbf{CSS}: \cod{css-loader} lo lee, \cod{MiniCssExtractPlugin} lo saca a un solo archivo y \cod{CssMinimizerPlugin} lo minifica. Se carga con \cod{<link>} normal, así que no hay ``parpadeo'' sin estilos.
+  \item \textbf{Imágenes}: sacamos el logo, la pirámide de la portada y el favicon a \cod{public/img/}. Webpack los optimiza con \emph{svgo} (quita metadatos y convierte \cod{<rect>} en \cod{<path>}) y, como pesan menos de 4 KB, los mete como \emph{data URI} dentro del HTML (cero peticiones extra). Si una imagen pesa más, sale como archivo con hash. La CSP ya permitía \cod{img-src data:}.
+  \item \textbf{Chunks}: jQuery va en su propio archivo que comparten todas las páginas, y Socket.IO solo se descarga en el visor.
+  \item \textbf{Hash en el nombre}: \cod{assets/[name].[contenthash].js}. Como el nombre cambia si cambia el contenido, el servidor manda \cod{Cache-Control: max-age=31536000, immutable} y el navegador ya no pregunta nada en las siguientes visitas.
+  \item \textbf{Servidor}: si existe \cod{dist/index.html} Express sirve \cod{dist/}; con \cod{npm run start:public} (\cod{FRONT=public}) sirve las páginas originales. También agregamos \cod{compression} (gzip), que se puede apagar con \cod{COMPRESION=0} para comparar.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Tamaño de cada recurso (KB sin comprimir / con gzip).}\label{tab:tamanos}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Recurso} & \textbf{Sin Webpack} & \textbf{Con Webpack} & \textbf{Ahorro (gzip)} \\ \midrule
+CSS (2 archivos $\rightarrow$ 1) & 20.3 / 5.6 & 16.0 / 4.3 & 23\,\% \\
+JS propio de inicio (\cod{comun} + \cod{catalogo}) & 8.2 / 3.5 & 5.6 / 2.7 & 23\,\% \\
+JS propio del visor (\cod{comun} + \cod{visor}) & 20.8 / 7.7 & 12.7 / 5.7 & 26\,\% \\
+JS propio de administración & 19.2 / 7.0 & 12.7 / 5.3 & 24\,\% \\
+Cliente Socket.IO & 46.2 / 14.5 & 41.3 / 12.6 & 13\,\% \\
+jQuery (ya venía minificado) & 86.1 / 29.9 & 85.7 / 30.0 & 0\,\% \\
+SVG logo + pirámide (bytes) & 2\,205 & 1\,251 & 43\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Medición en el navegador}
+Con \cod{bench/front.js} levantamos el servidor real en cuatro variantes y cargamos cuatro páginas 8 veces cada una con Chromium (Playwright), simulando una red 4G (40 ms de latencia y 1.6 MB/s). Medimos las peticiones, los KB que realmente viajaron por la red y el tiempo hasta el evento \cod{load}, tanto en la primera visita (sin caché) como en una visita repetida.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\linewidth,height=6cm,ymin=0,ymax=200,ylabel={KB transferidos (primera visita)},
+  symbolic x coords={Inicio,Visor,Estadísticas,Admin zonas},xtick=data,bar width=9pt,enlarge x limits=0.15,
+  legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=4},nodes near coords,nodes near coords style={font=\tiny,rotate=90,anchor=west}]
+\addplot[fill=red!55] coordinates {(Inicio,125.7) (Visor,173.3) (Estadísticas,123.7) (Admin zonas,134.2)};
+\addplot[fill=orange!55] coordinates {(Inicio,47.6) (Visor,87.8) (Estadísticas,46.3) (Admin zonas,49.8)};
+\addplot[fill=yellow!70!black!50] coordinates {(Inicio,116) (Visor,164.8) (Estadísticas,114.6) (Admin zonas,122.1)};
+\addplot[fill=green!50!black!60] coordinates {(Inicio,43.3) (Visor,60) (Estadísticas,42.5) (Admin zonas,45.3)};
+\legend{Sin Webpack ni gzip,Solo gzip,Solo Webpack,Webpack + gzip}
+\end{axis}
+\end{tikzpicture}
+\caption{Bytes transferidos. Webpack + gzip baja la página de inicio de 125.7 a 43.3 KB ($-$66\,\%) y el visor de 173.3 a 60 KB ($-$65\,\%).}
+\label{fig:wp-kb}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\linewidth,height=5.6cm,ymin=0,ymax=240,ylabel={\cod{load} mediana (ms)},title={\small Primera visita (sin caché)},
+  symbolic x coords={Inicio,Visor,Estad.,Admin},xtick=data,bar width=5pt,enlarge x limits=0.18,
+  legend style={font=\tiny,at={(0.5,-0.22)},anchor=north,legend columns=2}]
+\addplot[fill=red!55] coordinates {(Inicio,175.2) (Visor,206.1) (Estad.,186.2) (Admin,190.1)};
+\addplot[fill=orange!55] coordinates {(Inicio,141.9) (Visor,149.5) (Estad.,128.5) (Admin,127.7)};
+\addplot[fill=yellow!70!black!50] coordinates {(Inicio,170.1) (Visor,200.9) (Estad.,167.5) (Admin,173.7)};
+\addplot[fill=green!50!black!60] coordinates {(Inicio,126.9) (Visor,138.4) (Estad.,123.9) (Admin,126.6)};
+\legend{Sin nada,Solo gzip,Solo Webpack,Webpack + gzip}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\linewidth,height=5.6cm,ymin=0,ymax=240,ylabel={\cod{load} mediana (ms)},title={\small Visita repetida (con caché)},
+  symbolic x coords={Inicio,Visor,Estad.,Admin},xtick=data,bar width=5pt,enlarge x limits=0.18,
+  legend style={font=\tiny,at={(0.5,-0.22)},anchor=north,legend columns=2}]
+\addplot[fill=red!55] coordinates {(Inicio,133.4) (Visor,135.4) (Estad.,127.3) (Admin,123.4)};
+\addplot[fill=orange!55] coordinates {(Inicio,138.9) (Visor,137.1) (Estad.,116.4) (Admin,113.9)};
+\addplot[fill=yellow!70!black!50] coordinates {(Inicio,63.2) (Visor,68.3) (Estad.,68.3) (Admin,69.4)};
+\addplot[fill=green!50!black!60] coordinates {(Inicio,63.7) (Visor,68.6) (Estad.,69.7) (Admin,70.2)};
+\legend{Sin nada,Solo gzip,Solo Webpack,Webpack + gzip}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Tiempo de carga. En la primera visita lo que más ayuda es gzip; en la visita repetida Webpack baja el tiempo a la mitad porque los archivos con hash no se vuelven a pedir.}
+\label{fig:wp-tiempo}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Resumen de la página del visor (\cod{recorrido.html}), mediana de 8 cargas con red 4G simulada.}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Variante} & \textbf{Peticiones} & \textbf{KB 1.\textsuperscript{a} visita} & \textbf{\cod{load} 1.\textsuperscript{a} (ms)} & \textbf{KB repetida} & \textbf{\cod{load} repetida (ms)} \\ \midrule
+Sin Webpack, sin gzip & 9 & 173.3 & 206.1 & 3.6 & 135.4 \\
+Sin Webpack, con gzip & 9 & 87.8 & 149.5 & 3.6 & 137.1 \\
+Webpack, sin gzip & 7 & 164.8 & 200.9 & 0.5 & 68.3 \\
+\textbf{Webpack + gzip} & \textbf{7} & \textbf{60.0} & \textbf{138.4} & \textbf{0.5} & \textbf{68.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Lo que aprendimos.} Esperábamos que Webpack solo bajara mucho el peso, pero no fue así: jQuery ya lo servíamos minificado y es la mitad de todo. Webpack por sí solo quitó apenas entre 5 y 8\,\% de bytes; lo que más bajó el peso fue gzip (los archivos de texto se comprimen 3 a 4 veces). Donde Webpack sí hizo una diferencia grande fue en (1) menos peticiones (de 9 a 7, y los íconos ya no cuentan), (2) el JS propio quedó 25\,\% más chico al quitar comentarios y espacios, y (3) sobre todo la \textbf{caché}: en la visita repetida la página carga en la mitad del tiempo (135 $\rightarrow$ 68 ms) y casi no se descarga nada. Como en un recorrido la gente recarga y navega entre el catálogo y el visor varias veces, esto es lo que más se nota.
+
+% =====================================================
+\subsection{Resumen de comparaciones}
+
+\begin{table}[H]
+\centering\small
+\caption{Con y sin cada característica.}\label{tab:resumen-mejoras}
+\begin{tabularx}{\linewidth}{p{3.1cm}YY}
+\toprule
+\textbf{Característica} & \textbf{Sin ella} & \textbf{Con ella} \\ \midrule
+Reloj de Lamport & 10.9\,\% de mensajes en desorden con 50 ms de desfase; 44.7\,\% con 400 ms. & 0\,\% en todos los casos; 7 ns por evento. \\
+\emph{scrypt} asíncrono & \cod{/ping} tarda 213 ms (mediana) durante logins; 38 logins/s. & 0.05 ms; 117 logins/s. \\
+\cod{Promise.all} + pool & 4.6 ms por lote de 6 consultas. & 3.2 ms ($-$31\,\%). \\
+Socket.IO (vs HTTP por mensaje) & 0.10 ms y 520 bytes por aviso, y no hay \emph{push}. & 0.05 ms y 199 bytes; salas, acks y reconexión incluidos. \\
+Socket.IO (vs WebSocket puro) & 0.030 ms y 158 bytes, pero todo a mano. & +0.018 ms y +41 bytes por mensaje. \\
+Neo4j (8\,000 personas) & Recomendación en 267 ms con MySQL. & 6 ms (44$\times$ más rápido), pero carga 4$\times$ más lenta. \\
+Webpack + gzip & Visor: 173 KB y 206 ms la primera vez; 135 ms al volver. & 60 KB y 138 ms; 69 ms al volver. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pruebas después de los cambios}
+
+\begin{table}[H]
+\centering\small
+\caption{Resultados de las pruebas con los cambios de esta sección.}
+\begin{tabularx}{\linewidth}{p{3.2cm}r r r Y}
+\toprule
+\textbf{Grupo} & \textbf{Total} & \textbf{Éxito} & \textbf{Falla} & \textbf{Qué se agregó} \\ \midrule
+Modelo y Lamport & 15 & 15 & 0 & 4 pruebas nuevas del reloj (reglas, causalidad, desempate y réplica entre nodos). \\
+Integración & 9 & 9 & 0 & Marca de Lamport en las acciones y recomendaciones Neo4j = MySQL. \\
+Navegador (\cod{dist/}) & 3 & 3 & 0 & Las mismas 3 pruebas pasan con las páginas compiladas por Webpack\ldots \\
+Navegador (\cod{public/}) & 3 & 3 & 0 & \ldots y con las originales (\cod{FRONT=public}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Conclusiones de la segunda entrega}
+
+Implementar el reloj de Lamport nos ayudó a entender que la ``revisión'' que teníamos solo funcionaba porque había una sola base de datos; con Lamport cada nodo puede ordenar los eventos por su cuenta y la simulación mostró que, en cuanto los relojes físicos se desfasan unas decenas de milisegundos, ordenar por hora deja de funcionar. En el tema de sincronismo vimos con números algo que habíamos leído: en Node.js una sola llamada síncrona pesada (como \cod{scryptSync}) congela a todos los usuarios. También vimos que Socket.IO cuesta muy poco por encima de WebSocket y nos ahorró mucho código, y que Neo4j es buenísimo para consultas de relaciones pero no reemplaza las restricciones y transacciones de MySQL, por eso lo dejamos como complemento opcional. Finalmente, con Webpack aprendimos a no suponer: la mayor ganancia vino de la caché y de gzip, no de minificar.
+
+Como trabajo futuro nos gustaría correr de verdad varios procesos de Node (con el \emph{adapter} de Redis de Socket.IO) para que la réplica entre nodos viaje por la red, y probar relojes vectoriales para detectar acciones concurrentes.
+
+\subsection{Referencias de la segunda entrega}
+\begin{enumerate}[label={\textup{[B\arabic*]}},leftmargin=*]
+ \item Lamport, L. (1978). Time, clocks, and the ordering of events in a distributed system. \emph{Communications of the ACM, 21}(7), 558--565.
+ \item Node.js. \emph{The Node.js Event Loop} y \emph{Don't Block the Event Loop}.\\ \url{https://nodejs.org/en/learn/asynchronous-work}
+ \item Fette, I., \& Melnikov, A. (2011). \emph{RFC 6455: The WebSocket Protocol}. IETF.
+ \item Socket.IO. \emph{How it works} y \emph{Rooms}. \url{https://socket.io/docs/v4/how-it-works/}
+ \item Neo4j. \emph{Cypher Manual} y \emph{JavaScript Driver Manual}. \url{https://neo4j.com/docs/}
+ \item Webpack. \emph{Concepts}, \emph{Asset Modules}, \emph{Caching} y \emph{SplitChunksPlugin}. \url{https://webpack.js.org/concepts/}
+\end{enumerate}
