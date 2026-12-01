@@ -192,8 +192,19 @@ test('dos clientes por sala, acción válida y aislamiento de un tercero', async
   assert.equal((await operacion(guia, 'MODERAR', { participante: 'demo-visitante', silenciado: true })).estado, 201);
   assert.equal((await operacion(visitante, 'CHAT', { mensaje: 'Mensaje bloqueado' })).estado, 403);
   assert.equal((await operacion(guia, 'MODERAR', { participante: 'demo-visitante', silenciado: false })).estado, 201);
-  assert.equal((await operacion(visitante, 'CHAT', { mensaje: 'Mensaje persistente' })).estado, 201);
-  assert.equal((await operacion(guia, 'FINALIZAR')).estado, 201);
+  // el cliente manda un reloj alto: el nodo debe responder con max(local, 1000) + 1 o más
+  const conReloj = await operacion(visitante, 'CHAT', { mensaje: 'Mensaje persistente', lamport: 1000 });
+  assert.equal(conReloj.estado, 201);
+  assert.ok(conReloj.datos.lamport > 1000);
+  assert.equal(conReloj.datos.nodo, 'srv-mx-qro-01');
+  // la siguiente acción del guía ya va después aunque esté en otro nodo (por la réplica)
+  const fin = await operacion(guia, 'FINALIZAR');
+  assert.equal(fin.estado, 201);
+  assert.ok(fin.datos.lamport > conReloj.datos.lamport);
+  assert.equal((await operacion(guia, 'CHAT', { mensaje: 'x', lamport: -3 })).estado, 422);
+  // en la tabla todas las acciones del recorrido quedan con marca (lamport, nodo)
+  const marcas = await app.bd.repo.sql('SELECT lamport,nodo FROM acciones WHERE recorrido=? ORDER BY revision', [ruta.split('/').pop()]);
+  assert.ok(marcas.every(m => Number(m.lamport) > 0 && m.nodo));
   assert.equal((await visitante.pedir(ruta + '/calificaciones', 'POST', { valor: 5 })).estado, 201);
   assert.equal((await visitante.pedir(ruta + '/calificaciones', 'POST', { valor: 5 })).estado, 409);
   console.log('Salas aisladas, dos identidades, revisión común, nodo de respaldo, moderación y recuperación comprobadas.');
@@ -213,4 +224,22 @@ test('otra instancia de Node obtiene recorrido, mensajes y calificación de MySQ
   assert.equal(persistido.datos.perfil.voto, 5);
   assert.ok(persistido.datos.mensajes.some(m => m.mensaje === 'Mensaje persistente'));
   console.log('MySQL restauró estado final, índice 2, chat y calificación en una nueva instancia HTTP.');
+});
+
+test('recomendaciones: Neo4j y MySQL regresan lo mismo', async () => {
+  const sql = await app.grafo.recomendar('demo-visitante');
+  if (app.grafo.activo) {
+    // se fuerza la copia al grafo y se compara con la consulta SQL
+    await app.grafo.sincronizar();
+    const grafo = await app.grafo.recomendar('demo-visitante');
+    assert.equal(grafo.fuente, 'neo4j');
+    const { recomendacionSQL } = await import('../src/grafo.js');
+    const filas = await app.bd.repo.sql(recomendacionSQL, ['demo-visitante', 'demo-visitante']);
+    assert.deepEqual(grafo.recorridos.map(r => r.id).sort(), filas.map(r => r.id).sort());
+  } else {
+    assert.equal(sql.fuente, 'mysql');
+  }
+  const anonimo = cliente(app.url);
+  assert.equal((await anonimo.pedir('/recomendaciones')).estado, 401);
+  assert.equal((await visitante.pedir('/recomendaciones')).estado, 200);
 });

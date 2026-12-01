@@ -1,6 +1,7 @@
 // Formularios ABMC, catálogos y filtros en las interfaces administrativas.
 (() => {
   const { api, el, iniciar, selector, etiqueta, conCarga, aviso, fechaLocal } = window.chichen;
+  // qué catálogo maneja esta página
   const entidad = document.body.dataset.entidad;
   const val = id => $('#' + id).val();
   const num = id => val(id) === '' ? null : Number(val(id));
@@ -11,6 +12,7 @@
   let baja = null;
   let orden = [];
 
+  // por catálogo: campos del form, columnas de la tabla y filtros
   const esquemas = {
     participantes: {
       campos: { 'p-id': 'id', 'p-nombre': 'nombre', 'p-correo': 'correo', 'p-pais': 'pais', 'p-zona': 'region',
@@ -63,9 +65,12 @@
   };
 
   const esquema = esquemas[entidad];
+  // nombre de un registro por id
   function nombre(tabla, id) { return datos[tabla].find(x => x.id === id)?.nombre ?? '—'; }
+  // búsqueda sin importar mayúsculas
   function contiene(texto, busqueda) { return texto.toLocaleLowerCase().includes((busqueda ?? '').trim().toLocaleLowerCase()); }
 
+  // llena los selects con los catálogos
   function cargarSelectores() {
     const regiones = opciones(datos.regiones);
     const zonas = opciones(datos.zonas);
@@ -91,6 +96,7 @@
     selector('s-respaldo', opciones(datos.servidores), 'Sin respaldo');
   }
 
+  // muestra u oculta campos según rol o tipo
   function efectosDelFormulario() {
     const guia = val('p-rol') === 'guia';
     $('#p-cert,#p-idiomas,#p-max,#p-zonas').prop('disabled', !guia).prop('required', guia);
@@ -108,6 +114,7 @@
     });
   }
 
+  // deja el formulario en modo alta
   function limpiar() {
     editando = null;
     orden = [];
@@ -126,12 +133,14 @@
     efectosDelFormulario();
   }
 
+  // muestra el orden elegido del itinerario
   function describirOrden() {
     $('#r-zonas').prev('.ayuda').text(orden.length
       ? orden.map(id => nombre('zonas', id)).join(' → ')
       : 'Selecciona las paradas en el orden de visita.');
   }
 
+  // carga un registro en el formulario
   function editar(item) {
     limpiar();
     editando = item.id;
@@ -154,6 +163,7 @@
     efectosDelFormulario();
   }
 
+  // prepara el diálogo de baja
   function elegirBaja(item) {
     baja = item;
     $('#error-baja').text('');
@@ -163,6 +173,7 @@
     $('#confirmar-baja').prop('disabled', false);
   }
 
+  // tabla de consulta con filtros
   function renderizar() {
     const cuerpo = document.querySelector('#consulta tbody');
     cuerpo.replaceChildren();
@@ -214,6 +225,7 @@
     }
   }
 
+  // vuelve a pedir todo por AJAX
   async function recargar() {
     datos = await api('/admin/catalogos');
     cargarSelectores();
@@ -247,6 +259,7 @@
     });
     $('#baja a').on('click', () => { baja = null; });
     const url = '/admin/' + entidad;
+    // guardar: POST si es alta, PATCH si es edición
     $('#formulario').on('submit', ev => {
       ev.preventDefault();
       conCarga(ev.originalEvent.submitter, async () => {
@@ -257,6 +270,7 @@
         aviso('Cambios guardados.');
       }).then(efectosDelFormulario);
     });
+    // confirmar baja con motivo
     $('#confirmar-baja').on('click', ev => {
       if (!baja) return;
       $('#error-baja').text('');

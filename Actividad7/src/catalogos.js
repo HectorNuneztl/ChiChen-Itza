@@ -5,12 +5,15 @@ import {
   ZonaArqueologica, ZonaGeografica, clave, exigir, opcion, texto
 } from './modelos.js';
 
+// catálogos que se pueden administrar
 export const entidades = Object.freeze(['participantes', 'avatares', 'zonas', 'regiones', 'recorridos', 'servidores']);
 
+// país -> región del servidor
 export const paisRegion = Object.freeze({
   México: 'mx', 'Estados Unidos': 'us', España: 'eu', Argentina: 'sa', Japón: 'ap', Otro: 'mx'
 });
 
+// una fila por id o error 404
 export async function fila(repo, tabla, id) {
   // Los nombres de tabla provienen de llamadas internas o de la lista cerrada de entidades.
   const datos = await repo.uno(`SELECT * FROM ${tabla} WHERE id=?`, [clave(id)]);
@@ -18,14 +21,17 @@ export async function fila(repo, tabla, id) {
   return datos;
 }
 
+// arma una ZonaArqueologica
 export async function zona(repo, id) { return new ZonaArqueologica(await fila(repo, 'zonas', id)); }
 
+// arma un Rol con sus permisos
 export async function rol(repo, id) {
   const datos = await fila(repo, 'roles', id);
   const permisos = await repo.sql(`SELECT p.* FROM permisos p JOIN rol_permiso rp ON rp.permiso=p.id WHERE rp.rol=?`, [id]);
   return new Rol(datos.id, datos.nivelAccesoMax, permisos.map(p => new Permiso(p.id, p.descripcion)));
 }
 
+// arma una ZonaGeografica con sus servidores
 export async function region(repo, id) {
   const datos = await fila(repo, 'regiones', id);
   const servidores = await repo.sql('SELECT * FROM servidores WHERE region=?', [id]);
@@ -38,6 +44,7 @@ const consultaParticipantes = `SELECT u.id,u.tipo,u.nombre,u.correo,u.pais,u.est
   FROM usuarios u JOIN participantes p ON p.usuario=u.id JOIN avatares a ON a.usuario=u.id
   LEFT JOIN guias g ON g.usuario=u.id`;
 
+// arma un Participante (o GuiaTurista) con su avatar
 export async function participante(repo, id) {
   const datos = await repo.uno(consultaParticipantes + ' WHERE u.id=?', [clave(id)]);
   exigir(datos, 'Participante no encontrado.', 404);
@@ -49,11 +56,13 @@ export async function participante(repo, id) {
   return new GuiaTurista(perfil, avatar, ubicacion, zonas.map(z => new ZonaArqueologica(z)));
 }
 
+// zonas del recorrido en orden
 export async function itinerario(repo, id) {
   return repo.sql(`SELECT z.*,i.orden,i.habilitada FROM itinerario i JOIN zonas z ON z.id=i.zona
     WHERE i.recorrido=? ORDER BY i.orden`, [id]);
 }
 
+// arma el Recorrido con guía, zonas y miembros
 export async function recorrido(repo, id, datos = null, zonas = null) {
   const registro = datos ?? await fila(repo, 'recorridos', id);
   const espacios = zonas ?? (await itinerario(repo, id)).map(z => new ZonaArqueologica(z));
@@ -64,6 +73,7 @@ export async function recorrido(repo, id, datos = null, zonas = null) {
   return new Recorrido(registro, espacios, guia, miembros);
 }
 
+// alta o cambio de participante: valida con el modelo y luego guarda
 export async function guardarParticipante(repo, id, datos, secreto, previo = null) {
   const avatarId = previo?.avatarId ?? randomUUID();
   const rolAvatar = await rol(repo, datos.rol);
@@ -124,12 +134,14 @@ export async function guardarParticipante(repo, id, datos, secreto, previo = nul
   return cuenta;
 }
 
+// lista de participantes con su avatar
 async function verParticipantes(repo) {
   const personas = await repo.sql(consultaParticipantes + ' ORDER BY u.nombre');
   const especialidades = await repo.sql('SELECT guia,zona FROM guia_zona');
   return personas.map(p => ({ ...p, especialidades: especialidades.filter(e => e.guia === p.id).map(e => e.zona) }));
 }
 
+// todos los catálogos para la administración
 export async function listarCatalogos(repo) {
   const participantes = await verParticipantes(repo);
   const [zonas, regiones, servidores, recorridos, itinerarios, roles, permisos, rolPermisos] = await Promise.all([
@@ -152,10 +164,12 @@ export async function listarCatalogos(repo) {
   };
 }
 
+// texto opcional
 function opcional(valor, nombre, maximo) {
   return valor === null || valor === '' || valor === undefined ? '' : texto(valor, nombre, maximo);
 }
 
+// alta o cambio de recorrido con su itinerario
 export async function guardarRecorrido(repo, id, datos, previo = null) {
   exigir(!previo || previo.estado === 'PROGRAMADO', 'Solo se editan recorridos programados.', 409);
   exigir(Array.isArray(datos.zonas) && datos.zonas.length <= 40, 'Itinerario inválido.');
@@ -183,6 +197,7 @@ export async function guardarRecorrido(repo, id, datos, previo = null) {
   }
 }
 
+// alta/edición de cualquier catálogo
 export async function guardarCatalogo(repo, actor, entidad, editado, datos, secreto = null) {
   opcion(entidad, entidades, 'Catálogo');
   const administrador = new Administrador(await fila(repo, 'usuarios', actor.id));
@@ -265,6 +280,7 @@ export async function guardarCatalogo(repo, actor, entidad, editado, datos, secr
   });
 }
 
+// baja con motivo (queda registrada en la tabla bajas)
 export async function borrarCatalogo(repo, actor, entidad, id, motivo, revision) {
   opcion(entidad, entidades, 'Catálogo');
   const administrador = new Administrador(await fila(repo, 'usuarios', actor.id));

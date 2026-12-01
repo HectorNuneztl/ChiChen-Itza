@@ -6,12 +6,21 @@ import { configuracionBD, conectarBD } from '../src/repositorio.js';
 import { hashSecreto } from '../src/identidad.js';
 import { guardarParticipante, guardarRecorrido } from '../src/catalogos.js';
 
+// crea tablas, migra y carga datos de demo (se puede correr varias veces)
 export async function inicializar({ password = process.env.DEMO_PASSWORD } = {}) {
   const secreto = await hashSecreto(password);
   const conexion = await mysql.createConnection({ ...configuracionBD(), multipleStatements: true });
   try {
+    // corre schema.sql y seed.sql
     for (const archivo of ['schema', 'seed']) {
       await conexion.query(await readFile(new URL(`../database/${archivo}.sql`, import.meta.url), 'utf8'));
+    }
+    // migración para bases creadas antes de agregar Lamport
+    const [columnas] = await conexion.query(
+      "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='acciones'");
+    if (!columnas.some(c => c.COLUMN_NAME === 'lamport')) {
+      await conexion.query(`ALTER TABLE acciones ADD COLUMN lamport BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER mensaje,
+        ADD COLUMN nodo VARCHAR(48) NULL AFTER lamport, ADD INDEX (nodo, lamport)`);
     }
   } finally { await conexion.end(); }
 
@@ -23,6 +32,7 @@ export async function inicializar({ password = process.env.DEMO_PASSWORD } = {})
       }
       const perfil = { pais: 'México', region: 'mx', idioma: 'Español', estadoCuenta: 'ACTIVA', subtitulos: true,
         modelo3D: 'Explorador/a', color: 'Verde selva' };
+      // cuentas de demostración
       const cuentas = [
         ['demo-guia', { nombre: 'Guía Itzel', correo: 'guia@demo.invalid', alias: 'GuiaItzel', rol: 'guia', color: 'Ocre',
           certificacion: 'DEMO-YUC-001', maxGrupo: 20, idiomas: ['Español'],
@@ -36,6 +46,7 @@ export async function inicializar({ password = process.env.DEMO_PASSWORD } = {})
         if (!await repo.uno('SELECT id FROM usuarios WHERE id=?', [id])) await guardarParticipante(repo, id, { ...perfil, ...cuenta }, secreto);
       }
       const manana = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      // recorridos de ejemplo para mañana
       const agenda = [
         ['gran-plaza', 'La Gran Plaza y El Castillo', 'demo-guia', ['ZN-PEL', 'ZN-CAS', 'ZN-GUE', 'ZN-MIL', 'ZN-CEN']],
         ['juego-pelota', 'Juego de Pelota y plaza', null, ['ZN-PEL', 'ZN-CAS']],

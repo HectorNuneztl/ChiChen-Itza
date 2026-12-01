@@ -156,10 +156,14 @@ CREATE TABLE IF NOT EXISTS acciones (
   tipo ENUM('INICIAR','MOVER','CHAT','GESTO','HABILITAR','MODERAR','FINALIZAR') NOT NULL,
   zona VARCHAR(48) NULL,
   mensaje VARCHAR(300) NULL,
+  -- marca de Lamport del nodo que atendió la acción y el id de ese nodo
+  lamport BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  nodo VARCHAR(48) NULL,
   fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (recorrido, participante) REFERENCES inscripciones(recorrido, participante) ON DELETE CASCADE,
   FOREIGN KEY (zona) REFERENCES zonas(id),
-  INDEX (recorrido, revision)
+  INDEX (recorrido, revision),
+  INDEX (nodo, lamport)
 );
 CREATE TABLE IF NOT EXISTS bajas (
   revision BIGINT UNSIGNED PRIMARY KEY,

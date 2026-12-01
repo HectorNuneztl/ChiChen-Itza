@@ -16,5 +16,17 @@ services:
       interval: 5s
       timeout: 3s
       retries: 30
+  # Neo4j es opcional: solo arranca con `docker compose --profile grafo up -d`
+  neo4j:
+    image: neo4j:5.26
+    profiles: ["grafo"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-chichen-grafo-2026}
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    volumes:
+      - neo4j-data:/data
 volumes:
   mysql-data:
+  neo4j-data:
