@@ -16,7 +16,7 @@
   \draw[->] (5,-4.0) -- node[paso,above]{Leer instantánea} (9,-4.0);
   \draw[->,dashed] (5,-4.55) -- node[paso,above]{HTTP 200 y estado autorizado} (14,-4.55);
 \end{tikzpicture}
-\caption{Avance del recorrido. Una validación fallida revierte la transacción y devuelve error al emisor.}
+\caption{Avance del recorrido. Si la validación falla, la transacción se revierte y solo quien hizo la acción recibe el error.}
 \end{figure}
 
 \begin{figure}[H]
@@ -35,5 +35,5 @@
   \draw[->] (0,-3.45) -- node[paso,above]{GET de la instantánea} (5,-3.45);
   \draw[->,dashed] (5,-4.0) -- node[paso,above]{HTTP 200 y estado vigente} (0,-4.0);
 \end{tikzpicture}
-\caption{Reconexión. El aviso de presencia llega a los clientes de la sala autorizada.}
+\caption{Reconexión. Los avisos de presencia solo llegan a los clientes que están en la sala de ese recorrido.}
 \end{figure}

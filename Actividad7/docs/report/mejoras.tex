@@ -159,7 +159,7 @@ Para ver qué pasa \emph{sin} Lamport hicimos una simulación (\cod{bench/lampor
 
 El costo es casi nada: un \cod{recibir()} tarda en promedio \textbf{7.1 ns} (5 millones de llamadas) y por cada acción solo guardamos 8 bytes más en MySQL (\cod{BIGINT}) y el id del nodo. Las pruebas \cod{tests/lamport.test.js} verifican las dos reglas, la propiedad $a \rightarrow b \Rightarrow L(a) < L(b)$, el desempate por nodo y que dos nodos que se replican mutuamente terminan con el mismo historial. En la prueba de integración se manda una acción con \cod{lamport: 1000} y comprobamos que el nodo responde con un valor mayor, que la siguiente acción del guía (en otro nodo) queda todavía después y que todas las filas tienen \cod{(lamport, nodo)}.
 
-\textbf{Limitación honesta.} Lamport da un orden total que respeta la causalidad, pero no sirve para saber si dos eventos fueron \emph{concurrentes} (para eso se necesitarían relojes vectoriales). En nuestro caso no lo necesitamos porque las reglas del recorrido (cupo, zona siguiente) se siguen validando dentro de la transacción de MySQL.
+Lamport da un orden total que respeta la causalidad, pero no permite saber si dos eventos fueron \emph{concurrentes}; para eso harían falta relojes vectoriales. No los necesitamos, porque las reglas del recorrido (el cupo, la zona siguiente) se siguen validando dentro de la transacción de MySQL.
 
 % =====================================================
 \subsection{Sincronismo y asincronismo en el sistema}\label{sec:async}
@@ -258,7 +258,7 @@ Montamos un servidor con dos rutas: \cod{/login} (calcula \emph{scrypt} como en 
 \label{fig:scrypt}
 \end{figure}
 
-Lo más impresionante fue que en 3 segundos el cliente de ping solo alcanzó a hacer \textbf{13 pings} con la versión síncrona, contra \textbf{36\,834} con la asíncrona. En un sistema con chat y presencia en vivo, eso significaría que mientras alguien inicia sesión todo el recorrido se ``congela''.
+En esos 3 segundos, el cliente de ping solo alcanzó a hacer \textbf{13 pings} con la versión síncrona, contra \textbf{36\,834} con la asíncrona. En un sistema con chat y presencia en vivo, eso significaría que todo el recorrido se ``congela'' cada vez que alguien inicia sesión.
 
 \subsubsection*{Comparación 2: consultas en serie vs \texttt{Promise.all}}
 \cod{estadisticas()} hace 6 consultas independientes. Las corrimos 150 veces de tres formas: una por una con \cod{await}, todas con \cod{Promise.all} sobre la misma conexión, y con \cod{Promise.all} sobre el \emph{pool} de 8 conexiones.
@@ -279,7 +279,7 @@ Lo más impresionante fue que en 3 segundos el cliente de ping solo alcanzó a h
 \label{fig:promise}
 \end{figure}
 
-Aquí aprendimos algo: \cod{Promise.all} por sí solo no hace magia. En \cod{bd.leer()} usamos una sola conexión porque queremos una \emph{instantánea consistente} (\cod{START TRANSACTION WITH CONSISTENT SNAPSHOT}), y ahí la ganancia es pequeña (11\,\%, solo nos ahorramos idas y vueltas del event loop). Decidimos dejarlo así porque es más importante que el visor no vea datos mezclados de dos momentos distintos.
+Con esta prueba vimos que \cod{Promise.all} no acelera mucho si todas las consultas van por la misma conexión. Ese es el caso de \cod{bd.leer()}, que usa una sola conexión para obtener una \emph{instantánea consistente} (\cod{START TRANSACTION WITH CONSISTENT SNAPSHOT}). Ahí la ganancia es de solo 11\,\%, que corresponde a las idas y vueltas del event loop que nos ahorramos. Aun así lo dejamos de esa forma, porque nos importa más que el visor nunca mezcle datos de dos momentos distintos.
 
 % =====================================================
 \subsection{Socket.IO: por qué lo usamos y qué alternativas de más bajo nivel había}\label{sec:socketio}
@@ -366,7 +366,9 @@ HTTP POST (\cod{fetch}) & -- & 0.102 & 0.171 & 520 \\
 \end{tabular}
 \end{table}
 
-En números: Socket.IO agrega unos 18 microsegundos y $\sim$40 bytes por mensaje sobre WebSocket puro (el prefijo \cod{42[``evento'',...]} y el id del ack). Con un recorrido de 40 personas y unos pocos avisos por minuto eso no se nota, y a cambio nos ahorramos programar salas, acks y reconexión. Lo que sí confirmamos es que \textbf{hay que forzar WebSocket} cuando se pueda: el long polling es 50 veces más lento y por eso el visor pide \cod{transports: ['websocket', 'polling']}.
+\begin{sloppypar}
+Socket.IO agrega unos 18 microsegundos y $\sim$40 bytes por mensaje sobre WebSocket puro (el prefijo \cod{42[``evento'',...]} y el id del ack). Con un recorrido de 40 personas y unos pocos avisos por minuto la diferencia no se nota, y a cambio no tuvimos que programar salas, acks ni reconexión. La medición también nos confirmó que conviene \textbf{forzar WebSocket} siempre que se pueda. El long polling es 50 veces más lento, así que el visor pide \cod{transports: ['websocket', 'polling']} para intentar primero con WebSocket.
+\end{sloppypar}
 
 % =====================================================
 \subsection{Neo4j: ?`se podía implementar fácil?}\label{sec:neo4j}
@@ -432,7 +434,9 @@ RETURN rec.id, rec.nombre, count(DISTINCT otro) AS afinidad ORDER BY afinidad DE
 \end{verbatim}
 }
 
+\begin{sloppypar}
 \textbf{Cómo se mantiene al día.} En \cod{app.js} envolvimos \cod{bd.escribir}: después de cada \emph{commit} se llama \cod{grafo.programar()}, que espera 500 ms (si llegan varios cambios juntos solo sincroniza una vez) y luego copia zonas, recorridos, itinerarios, reservas y especialidades dentro de una sola transacción de Neo4j. Como son pocos datos, rehacer la copia completa es más simple y más seguro que copiar solo los cambios. La prueba de integración fuerza la sincronización y comprueba que Neo4j y MySQL regresan los mismos recorridos recomendados. Para levantarlo: \cod{docker compose -{}-profile grafo up -d} y llenar \cod{NEO4J\_URI} en \cod{.env}.
+\end{sloppypar}
 
 \subsubsection*{Medición: MySQL vs Neo4j}
 Con los datos de demostración (unas decenas de reservas) las dos consultas tardan 1--2 ms y no hay diferencia. Para ver cuándo conviene, \cod{bench/grafo.js} genera datos sintéticos (cada persona reserva 5 recorridos, algunos mucho más populares que otros) y mide 40 consultas de recomendación (2 saltos de personas) y una de ``amigos de amigos'' (3 saltos).
@@ -480,7 +484,7 @@ Con los datos de demostración (unas decenas de reservas) las dos consultas tard
 \end{tabular}
 \end{table}
 
-La otra cara: \textbf{cargar} los datos en Neo4j es 4 a 10 veces más lento que en MySQL, y es otro servicio que hay que mantener (unos 500 MB de RAM en Docker). Por eso nuestra conclusión es que, para el tamaño de este proyecto, Neo4j es \emph{opcional}: vale la pena solo para consultas de relaciones (recomendaciones, ``quién conoce a quién'') y cuando los datos crecen; para todo lo transaccional seguimos con MySQL.
+\textbf{Cargar} los datos en Neo4j, por su parte, es de 4 a 10 veces más lento que en MySQL, y es otro servicio que hay que mantener (unos 500 MB de RAM en Docker). Para el tamaño de este proyecto concluimos que Neo4j debe ser \emph{opcional}. Vale la pena para consultas de relaciones, como las recomendaciones o ``quién conoce a quién'', y cuando los datos crecen. Para todo lo transaccional seguimos con MySQL.
 
 % =====================================================
 \subsection{Webpack en el front-end}\label{sec:webpack}
@@ -607,7 +611,7 @@ Webpack, sin gzip & 7 & 164.8 & 200.9 & 0.5 & 68.3 \\
 \end{tabular}
 \end{table}
 
-\textbf{Lo que aprendimos.} Esperábamos que Webpack solo bajara mucho el peso, pero no fue así: jQuery ya lo servíamos minificado y es la mitad de todo. Webpack por sí solo quitó apenas entre 5 y 8\,\% de bytes; lo que más bajó el peso fue gzip (los archivos de texto se comprimen 3 a 4 veces). Donde Webpack sí hizo una diferencia grande fue en (1) menos peticiones (de 9 a 7, y los íconos ya no cuentan), (2) el JS propio quedó 25\,\% más chico al quitar comentarios y espacios, y (3) sobre todo la \textbf{caché}: en la visita repetida la página carga en la mitad del tiempo (135 $\rightarrow$ 68 ms) y casi no se descarga nada. Como en un recorrido la gente recarga y navega entre el catálogo y el visor varias veces, esto es lo que más se nota.
+Webpack por sí solo quitó apenas entre 5 y 8\,\% de los bytes. La razón es que jQuery, que ya servíamos minificado, es la mitad de todo lo que se descarga. Lo que más redujo el peso fue gzip, porque los archivos de texto se comprimen de 3 a 4 veces. El aporte de Webpack está en otro lado. Las peticiones bajan de 9 a 7 (los íconos ya van dentro del HTML) y nuestro JS queda 25\,\% más chico sin comentarios ni espacios. Sobre todo, mejora la \textbf{caché}: en la visita repetida la página carga en la mitad del tiempo (135 $\rightarrow$ 68 ms) y casi no se descarga nada. Durante un recorrido la gente recarga y va del catálogo al visor varias veces, así que esta es la mejora que más se nota.
 
 % =====================================================
 \subsection{Resumen de comparaciones}
@@ -647,6 +651,6 @@ Navegador (\cod{public/}) & 3 & 3 & 0 & \ldots y con las originales (\cod{FRONT=
 
 \subsection{Conclusiones de la segunda entrega}
 
-Implementar el reloj de Lamport nos ayudó a entender que la ``revisión'' que teníamos solo funcionaba porque había una sola base de datos; con Lamport cada nodo puede ordenar los eventos por su cuenta y la simulación mostró que, en cuanto los relojes físicos se desfasan unas decenas de milisegundos, ordenar por hora deja de funcionar. En el tema de sincronismo vimos con números algo que habíamos leído: en Node.js una sola llamada síncrona pesada (como \cod{scryptSync}) congela a todos los usuarios. También vimos que Socket.IO cuesta muy poco por encima de WebSocket y nos ahorró mucho código, y que Neo4j es buenísimo para consultas de relaciones pero no reemplaza las restricciones y transacciones de MySQL, por eso lo dejamos como complemento opcional. Finalmente, con Webpack aprendimos a no suponer: la mayor ganancia vino de la caché y de gzip, no de minificar.
+Al implementar el reloj de Lamport entendimos que la ``revisión'' que teníamos solo funcionaba porque había una sola base de datos. Con Lamport, cada nodo puede ordenar los eventos por su cuenta. La simulación también mostró que ordenar por la hora deja de funcionar en cuanto los relojes físicos se desfasan unas decenas de milisegundos. En el tema de sincronismo vimos con números algo que habíamos leído: en Node.js una sola llamada síncrona pesada (como \cod{scryptSync}) congela a todos los usuarios. También vimos que Socket.IO cuesta muy poco por encima de WebSocket y nos ahorró mucho código, y que Neo4j funciona muy bien para consultas de relaciones, pero no reemplaza las restricciones ni las transacciones de MySQL. Por eso lo dejamos como complemento opcional. Con Webpack nos llevamos una sorpresa: la mayor ganancia vino de la caché y de gzip, y casi nada de minificar.
 
 Como trabajo futuro nos gustaría correr de verdad varios procesos de Node (con el \emph{adapter} de Redis de Socket.IO) para que la réplica entre nodos viaje por la red, y probar relojes vectoriales para detectar acciones concurrentes.
