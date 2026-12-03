@@ -31,7 +31,7 @@ Requiere Node.js 22 o posterior, npm y MySQL 8.4. Los pasos son compatibles con 
 - **Reloj de Lamport** (`src/lamport.js`): cada nodo lógico y cada visor tienen su reloj; las acciones guardan `(lamport, nodo)`. Si tu base es anterior, `npm run db:init` agrega las columnas.
 - **Webpack** (`webpack.config.js`, `front/`): junta y minifica JS y CSS, optimiza los SVG de `public/img/` y pone hash en los nombres para cachearlos un año. `COMPRESION=0` apaga gzip para comparar.
 - **Neo4j (opcional)**: `docker compose --profile grafo up -d --wait` y llena `NEO4J_URI`, `NEO4J_USER` y `NEO4J_PASSWORD` en `.env`. El catálogo marca recorridos recomendados (`GET /api/recomendaciones`); sin Neo4j la recomendación se calcula con MySQL.
-- **Mediciones** (`bench/`): `node bench/lamport.js`, `node --env-file=.env bench/async.js`, `node bench/transporte.js`, `node --env-file=.env bench/front.js` (requiere `npm run build`) y `node --env-file=.env bench/grafo.js` (requiere Neo4j). Los resultados quedan en `bench/resultados/` y se explican en la sección 10 del reporte.
+- **Mediciones** (`bench/`): `node bench/lamport.js`, `node --env-file=.env bench/async.js`, `node bench/transporte.js`, `node --env-file=.env bench/front.js` (requiere `npm run build`) y `node --env-file=.env bench/grafo.js` (requiere Neo4j). Los resultados quedan en `bench/resultados/` y se explican en la sección 9 del reporte.
 
 ## Demostración de dos clientes
 

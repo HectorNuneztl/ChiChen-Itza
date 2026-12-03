@@ -123,27 +123,14 @@ export class RelojLamport {
 \label{fig:lamport}
 \end{figure}
 
-\begin{figure}[H]
+La Figura~\ref{fig:secuencia-uml} muestra el mismo flujo como diagrama de secuencia UML 2.5, con los objetos que intervienen: el visor del guía, la API, el nodo lógico que atiende la sesión, los objetos de dominio \emph{GuiaTurista} y \emph{Recorrido}, el repositorio de MySQL y el módulo de presencia de Socket.IO. Las flechas con punta llena son llamadas síncronas, las punteadas son respuestas y la de punta abierta hacia el visitante es un mensaje asíncrono. El fragmento \texttt{alt} separa el caso válido del caso en que el modelo rechaza el movimiento: en ese caso se hace ROLLBACK y nadie más recibe aviso. La marca de Lamport $t$ que manda el cliente se ajusta en el nodo ($L=\max(L_{nodo},t)+1$), viaja en la respuesta, en la réplica y en el aviso, y cada navegador vuelve a aplicar la regla de recepción.
+
+\begin{sidewaysfigure}
 \centering
-\begin{tikzpicture}[>=Latex, lifeline/.style={densely dashed,gray}, paso/.style={font=\scriptsize,fill=white,inner sep=2pt}]
-  \node[font=\small\bfseries] at (0,0) {Visitante};
-  \node[font=\small\bfseries,align=center] at (4.2,0) {Nodo lógico\\srv-eu};
-  \node[font=\small\bfseries] at (8,0) {MySQL};
-  \node[font=\small\bfseries,align=center] at (11,0) {Nodo lógico\\srv-mx};
-  \node[font=\small\bfseries] at (14.5,0) {Guía};
-  \foreach \x in {0,4.2,8,11,14.5} {\draw[lifeline] (\x,-.5) -- (\x,-6.0);}
-  \draw[->] (0,-.9) -- node[paso,above]{POST CHAT, lamport=3} (4.2,-.9);
-  \draw[->] (4.2,-1.4) -- node[paso,above]{L=max(7,3)+1=8} (4.2,-1.4);
-  \draw[->] (4.2,-1.9) -- node[paso,above]{INSERT (revisión, L=8, nodo)} (8,-1.9);
-  \draw[->,dashed] (8,-2.5) -- node[paso,above]{COMMIT} (4.2,-2.5);
-  \draw[->,dashed] (4.2,-3.1) -- node[paso,above]{201 \{revision, lamport: 8\}} (0,-3.1);
-  \draw[->] (4.2,-3.7) -- node[paso,above]{replicar(acción)} (11,-3.7);
-  \draw[->] (11,-4.3) -- node[paso,above]{L=max(4,8)+1=9} (11,-4.3);
-  \draw[->,dashed] (4.2,-4.9) -- node[paso,above]{recorrido:cambio \{revision, lamport: 8\}} (14.5,-4.9);
-  \draw[->] (14.5,-5.5) -- node[paso,above]{GET instantánea y L=max(L,8)+1} (8,-5.5);
-\end{tikzpicture}
-\caption{Secuencia de una acción con marcas de Lamport. La marca viaja en la respuesta HTTP, en la réplica entre nodos y en el aviso por Socket.IO.}
-\end{figure}
+\resizebox{\textheight}{!}{\input{diagrama-secuencia-uml.tex}}
+\caption{Diagrama de secuencia UML de la acción MOVER: el guía avanza al grupo a la siguiente zona. Muestra las llamadas entre objetos, la transacción que serializa las escrituras, la marca de Lamport y el aviso asíncrono a los demás participantes.}
+\label{fig:secuencia-uml}
+\end{sidewaysfigure}
 
 \begin{figure}[H]
 \centering
@@ -663,13 +650,3 @@ Navegador (\cod{public/}) & 3 & 3 & 0 & \ldots y con las originales (\cod{FRONT=
 Implementar el reloj de Lamport nos ayudó a entender que la ``revisión'' que teníamos solo funcionaba porque había una sola base de datos; con Lamport cada nodo puede ordenar los eventos por su cuenta y la simulación mostró que, en cuanto los relojes físicos se desfasan unas decenas de milisegundos, ordenar por hora deja de funcionar. En el tema de sincronismo vimos con números algo que habíamos leído: en Node.js una sola llamada síncrona pesada (como \cod{scryptSync}) congela a todos los usuarios. También vimos que Socket.IO cuesta muy poco por encima de WebSocket y nos ahorró mucho código, y que Neo4j es buenísimo para consultas de relaciones pero no reemplaza las restricciones y transacciones de MySQL, por eso lo dejamos como complemento opcional. Finalmente, con Webpack aprendimos a no suponer: la mayor ganancia vino de la caché y de gzip, no de minificar.
 
 Como trabajo futuro nos gustaría correr de verdad varios procesos de Node (con el \emph{adapter} de Redis de Socket.IO) para que la réplica entre nodos viaje por la red, y probar relojes vectoriales para detectar acciones concurrentes.
-
-\subsection{Referencias de la segunda entrega}
-\begin{enumerate}[label={\textup{[B\arabic*]}},leftmargin=*]
- \item Lamport, L. (1978). Time, clocks, and the ordering of events in a distributed system. \emph{Communications of the ACM, 21}(7), 558--565.
- \item Node.js. \emph{The Node.js Event Loop} y \emph{Don't Block the Event Loop}.\\ \url{https://nodejs.org/en/learn/asynchronous-work}
- \item Fette, I., \& Melnikov, A. (2011). \emph{RFC 6455: The WebSocket Protocol}. IETF.
- \item Socket.IO. \emph{How it works} y \emph{Rooms}. \url{https://socket.io/docs/v4/how-it-works/}
- \item Neo4j. \emph{Cypher Manual} y \emph{JavaScript Driver Manual}. \url{https://neo4j.com/docs/}
- \item Webpack. \emph{Concepts}, \emph{Asset Modules}, \emph{Caching} y \emph{SplitChunksPlugin}. \url{https://webpack.js.org/concepts/}
-\end{enumerate}

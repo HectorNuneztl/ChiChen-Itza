@@ -1,14 +1,15 @@
 // Módulo opcional de Neo4j: copia reservas y zonas a un grafo para sacar recomendaciones.
 import neo4j from 'neo4j-driver';
 
-// consulta equivalente en MySQL (se usa cuando Neo4j no está configurado)
+// consulta equivalente en MySQL (se usa cuando Neo4j no está configurado).
+// Solo cuenta reservas activas, igual que la copia que se manda a Neo4j.
 const recomendacionSQL = `SELECT r.id, r.nombre, COUNT(DISTINCT o2.participante) AS afinidad
   FROM inscripciones mia
-  JOIN inscripciones o1 ON o1.recorrido = mia.recorrido AND o1.participante <> mia.participante
-  JOIN inscripciones o2 ON o2.participante = o1.participante AND o2.recorrido <> mia.recorrido
+  JOIN inscripciones o1 ON o1.recorrido = mia.recorrido AND o1.participante <> mia.participante AND o1.activo
+  JOIN inscripciones o2 ON o2.participante = o1.participante AND o2.recorrido <> mia.recorrido AND o2.activo
   JOIN recorridos r ON r.id = o2.recorrido AND r.estado = 'PROGRAMADO'
-  WHERE mia.participante = ?
-    AND NOT EXISTS (SELECT 1 FROM inscripciones x WHERE x.recorrido = r.id AND x.participante = ?)
+  WHERE mia.participante = ? AND mia.activo
+    AND NOT EXISTS (SELECT 1 FROM inscripciones x WHERE x.recorrido = r.id AND x.participante = ? AND x.activo)
   GROUP BY r.id, r.nombre ORDER BY afinidad DESC, r.nombre LIMIT 5`;
 
 // la misma idea en Cypher: yo -> recorrido <- otro -> recorrido recomendado

@@ -1,5 +1,5 @@
 % Capítulo de implementación de la Actividad 7 y anexos técnicos.
-\section{Implementación del sistema}
+\section{Implementación del sistema}\label{sec:implementacion}
 
 Extendimos la entrega de la Actividad 6 para que los participantes puedan reservar recorridos, usar sus avatares y compartir el estado del visor en tiempo real. La aplicación conserva las nueve páginas originales, la hoja de estilos común, el mapa esquemático y los componentes visuales. La administración añade una vista de regiones, ya que el UML distingue las zonas visitadas de las regiones en las cuales se conectan los usuarios.
 
@@ -119,15 +119,6 @@ Una prueba reinició el servicio HTTP y recuperó el estado final, el índice de
 \subsection{Conclusiones}
 
 La separación por tercios permitió transformar los formularios de ejemplo en operaciones de negocio verificables. El modelo privado concentra las reglas de asociación y de estado; las restricciones SQL protegen la integridad entre operaciones, y los eventos por sala mantienen coordinadas las interfaces. Las pruebas comprobaron que dos clientes independientes conservan su identidad, reciben la misma revisión de una operación válida y recuperan el estado cuando se pierde una conexión. El resultado opera con clientes reales y con un único servicio de aplicación coordinado por MySQL.
-
-\subsection{Referencias de implementación}
-
-\begin{enumerate}[label={\textup{[A\arabic*]}},leftmargin=*]
- \item Socket.IO. \emph{Get started: Chat application}. \url{https://socket.io/get-started/chat/}
- \item jQuery. \emph{jQuery.ajax() API Documentation}. \url{https://api.jquery.com/jQuery.ajax/}
- \item Oracle. \emph{MySQL 8.4 Reference Manual: Installing on macOS}. \url{https://dev.mysql.com/doc/refman/8.4/en/macos-installation.html}
- \item Referencias del enunciado. W3Schools, \emph{jQuery Tutorial} y \emph{AJAX Introduction}. \url{https://www.w3schools.com/jquery/}
-\end{enumerate}
 
 \subsection{Anexo técnico}
 
