@@ -1,9 +1,12 @@
 // Visor compartido. Socket.IO avisa; AJAX obtiene la instantánea o aplica la operación.
 (() => {
   const { api, el, iniciar, conCarga, aviso, rotulos, etiqueta, selector, abrirVisor } = window.chichen;
+  // colores de los avatares
   const paleta = { 'Verde selva': '#2f6b4f', Ocre: '#a65e12', Jade: '#187977', Rojo: '#a73328' };
+  // mapa svg del visor
   const svg = document.querySelector('.visor svg');
   const espacioSVG = 'http://www.w3.org/2000/svg';
+  // id del recorrido desde la url
   const id = new URLSearchParams(location.search).get('id');
   const ruta = '/recorridos/' + encodeURIComponent(id ?? '');
   let vista;
@@ -14,7 +17,15 @@
   let latencia = null;
   let refrescando = false;
   let pendiente = false;
+  // reloj de Lamport del cliente
+  let reloj = 0;
+  // regla de recepción: max(local, remoto) + 1
+  function recibirReloj(remoto) {
+    if (Number.isSafeInteger(remoto)) reloj = Math.max(reloj, remoto) + 1;
+    $('#reloj-visor').text(reloj);
+  }
 
+  // crea un elemento svg
   function nodoSVG(tipo, atributos, texto) {
     const nodo = document.createElementNS(espacioSVG, tipo);
     Object.entries(atributos).forEach(([k, v]) => nodo.setAttribute(k, v));
@@ -22,8 +33,10 @@
     return nodo;
   }
 
+  // coordenadas de la zona en el mapa
   const posicion = z => ({ x: 38 + z.x * 1.31, y: 56 + z.y * 1.07 });
 
+  // acerca el mapa a la zona del guía o la propia
   function actualizarZoom() {
     const objetivo = vista.zonas.find(z => z.id === (siguiendo ? vista.recorrido.zonaGrupo : vista.perfil.zona));
     if (!zoom || !objetivo) return svg.setAttribute('viewBox', '0 0 760 440');
@@ -31,6 +44,7 @@
     svg.setAttribute('viewBox', `${Math.max(0, Math.min(300, x - 230))} ${Math.max(0, Math.min(174, y - 133))} 460 266`);
   }
 
+  // dibuja ruta, zonas y avatares
   function pintarMapa() {
     const actual = vista.recorrido.indice;
     const g = document.getElementById('mapa-dinamico');
@@ -68,16 +82,19 @@
     actualizarZoom();
   }
 
+  // descripción de la zona actual
   function narracionActual() {
     return vista.zonas.find(z => z.id === vista.perfil.zona)?.descripcion || '';
   }
 
+  // subtítulos y botón de narración
   function mostrarNarracion() {
     $('#narracion').text(subtitulos ? narracionActual() : '');
     $('#subtitulos').text('Subtítulos · ' + (subtitulos ? 'sí' : 'no')).attr('aria-pressed', subtitulos);
     $('#narrar').prop('disabled', !('speechSynthesis' in window) || !narracionActual());
   }
 
+  // cronómetro del recorrido
   function actualizarReloj() {
     if (!vista) return;
     const { inicio, fin, duracionMin } = vista.recorrido;
@@ -86,12 +103,18 @@
     $('#tiempo-visor').text(Math.floor(segundos / 60) + ':' + String(segundos % 60).padStart(2, '0') + ' / ' + duracionMin + ':00');
   }
 
+  // manda una acción al servidor por AJAX
   async function accion(datos) {
     if (!unido) throw new Error('Espera a que el visor se reconecte.');
-    await api(ruta + '/acciones', 'POST', datos);
+    // enviar es un evento: se incrementa el reloj y se manda con la acción
+    reloj += 1;
+    const respuesta = await api(ruta + '/acciones', 'POST', { ...datos, lamport: reloj });
+    // la respuesta del nodo también cuenta como mensaje recibido
+    recibirReloj(respuesta.lamport);
     await refrescar();
   }
 
+  // botón que dispara una acción
   function botonAccion(rotulo, datos, primario = false) {
     const boton = el('button', 'btn btn-chico ' + (primario ? 'btn-primario' : 'btn-secundario'), rotulo);
     boton.type = 'button';
@@ -100,6 +123,7 @@
     return boton;
   }
 
+  // pinta toda la vista con la instantánea actual
   function renderizar() {
     const { recorrido, participantes, zonas, perfil, mensajes } = vista;
     const guia = recorrido.guia === perfil.usuario;
@@ -152,6 +176,8 @@
       for (const m of mensajes) {
         const div = el('div', 'msg' + (m.tipo === 'GESTO' ? ' sistema' : m.participante === recorrido.guia ? ' guia' : ''));
         div.dataset.revision = m.revision;
+        // la marca (L, nodo) queda en el tooltip del mensaje
+        div.title = 'L=' + m.lamport + (m.nodo ? ' · ' + m.nodo : '');
         div.append(el('b', '', m.alias + ' · '), m.mensaje);
         chat.append(div);
       }
@@ -179,6 +205,7 @@
     actualizarReloj();
   }
 
+  // pide la instantánea; si llegan varios avisos juntos solo hace una petición más
   async function refrescar() {
     pendiente = true;
     if (refrescando) return;
@@ -212,8 +239,10 @@
     $('#mi-recorrido').val(id);
     await refrescar();
 
+    // socket.io: primero websocket y si no se puede long polling
     const socket = io({ transports: ['websocket', 'polling'] });
     const actualizar = () => refrescar().catch(error => aviso(error.message, 'alerta'));
+    // al conectar (o reconectar) entra a la sala
     socket.on('connect', () => {
       socket.timeout(6000).emit('recorrido:entrar', id, (error, respuesta) => {
         if (error || !respuesta?.ok) {
@@ -225,13 +254,21 @@
         actualizar();
       });
     });
+    // se cayó: se desactivan los botones
     socket.on('disconnect', motivo => {
       unido = false;
       renderizar();
       if (motivo === 'io server disconnect') setTimeout(() => socket.connect(), 1000);
     });
+    // error al conectar
     socket.on('connect_error', error => aviso(error.message, 'alerta'));
-    socket.on('recorrido:cambio', notificacion => { if (notificacion.id === id) actualizar(); });
+    // aviso de cambio: se ajusta el reloj y se pide la instantánea nueva
+    socket.on('recorrido:cambio', notificacion => {
+      if (notificacion.id !== id) return;
+      if (notificacion.lamport) recibirReloj(notificacion.lamport);
+      actualizar();
+    });
+    // cada 4 s mide la latencia con un ack
     setInterval(() => {
       actualizarReloj();
       if (!unido) return;
@@ -244,6 +281,7 @@
       });
     }, 4000);
 
+    // seguir al guía con zoom
     $('#seguir').on('click', ev => {
       siguiendo = !siguiendo;
       zoom = siguiendo;
@@ -251,19 +289,24 @@
       $('#ampliar').text(zoom ? 'Ver mapa completo' : 'Ampliar mapa');
       actualizarZoom();
     });
+    // zoom manual
     $('#ampliar').on('click', ev => {
       zoom = !zoom;
       $(ev.currentTarget).text(zoom ? 'Ver mapa completo' : 'Ampliar mapa');
       actualizarZoom();
     });
+    // prender/apagar subtítulos
     $('#subtitulos').on('click', () => { subtitulos = !subtitulos; mostrarNarracion(); });
+    // lee la descripción con la voz del navegador
     $('#narrar').on('click', () => {
       const narracion = new SpeechSynthesisUtterance(narracionActual());
       narracion.lang = 'es-MX';
       speechSynthesis.cancel();
       speechSynthesis.speak(narracion);
     });
+    // levantar la mano
     $('#gesto').on('click', ev => conCarga(ev.currentTarget, () => accion({ tipo: 'GESTO' })));
+    // mandar mensaje al chat
     $('.chat-form').on('submit', ev => {
       ev.preventDefault();
       conCarga(ev.originalEvent.submitter, async () => {
@@ -271,6 +314,7 @@
         $('#mensaje').val('').trigger('focus');
       });
     });
+    // salir (y calificar si ya terminó)
     $('#salir-confirmar').on('click', ev => conCarga(ev.currentTarget, async () => {
       $('#error-salida').text('');
       try {

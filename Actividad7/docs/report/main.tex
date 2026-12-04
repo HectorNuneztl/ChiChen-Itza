@@ -15,11 +15,15 @@
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{subcaption}
+\usepackage{xurl}
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
 \usepackage{titlesec}
 \usepackage[section,above]{placeins}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usepackage{rotating}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 
 \graphicspath{{figuras/}}
 \renewcommand{\topfraction}{0.9}
@@ -30,6 +34,7 @@
 \setlist{itemsep=2pt, topsep=3pt}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
 \renewcommand{\arraystretch}{1.25}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\vspace{-4pt}\rule{\linewidth}{0.4pt}]
@@ -74,7 +79,7 @@ Noel Rincón Anaya & 181233 \\ \hline
 
 % =====================================================
 \section{Identificación de objetivos y estándares}
-{\small Las secciones 1 a 8 conservan el informe de diseño de la Actividad 6. En la sección 9 se documenta su implementación y se presentan los resultados de ejecución; la subsección~\ref{sec:cambios} explica en qué puntos la implementación se aparta del diseño distribuido descrito aquí y por qué.}
+{\small Las secciones 1 a 7 conservan el informe de diseño de la Actividad 6. En la sección~\ref{sec:implementacion} se documenta su implementación y se presentan los resultados de ejecución, y en la sección~\ref{sec:mejoras} las mejoras de la segunda entrega (Lamport, sincronismo, Socket.IO, Neo4j y Webpack) con sus mediciones; la subsección~\ref{sec:cambios} explica en qué puntos la implementación se aparta del diseño distribuido descrito aquí y por qué. Las referencias de todo el reporte están al final (sección~\ref{sec:referencias}).}
 
 \textbf{Objetivo general.} Diseñar e implementar la capa de presentación (HTML y CSS) de un sistema que permita gestionar recorridos virtuales, individuales o en grupo, del sitio arqueológico de Chichén Itzá, en el que cada participante se representa con un avatar cuyo rol determina qué puede hacer y a qué espacios puede entrar, y que opera sobre servidores distribuidos geográficamente.
 
@@ -281,21 +286,8 @@ Mediante esta actividad logramos entender que, en un sistema distribuido, la int
 
 Hay varias cosas que nos gustaría llevar más lejos. La primera es conectar las páginas a servicios REST y WebSocket por región y replicar las acciones entre servidores con relojes lógicos. Después, generar las estadísticas a partir de datos reales en lugar de datos de ejemplo. Por último, agregar narración en lengua de señas y hacer pruebas de usabilidad con turistas y guías del INAH.
 
-% =====================================================
-\section{Referencias}
-\begin{enumerate}[label={[\arabic*]}, leftmargin=*, font=\small, itemsep=0pt]\small
-  \item Coulouris, G., Dollimore, J., Kindberg, T., \& Blair, G. (2012). \emph{Distributed Systems: Concepts and Design} (5.\textsuperscript{a} ed.). Addison-Wesley.
-  \item Tanenbaum, A. S., \& van Steen, M. (2023). \emph{Distributed Systems} (4.\textsuperscript{a} ed.). distributed-systems.net.
-  \item Lamport, L. (1978). Time, clocks, and the ordering of events in a distributed system. \emph{Communications of the ACM, 21}(7), 558--565.
-  \item Object Management Group. (2017). \emph{Unified Modeling Language (UML) Specification, v2.5.1}.
-  \item WHATWG. (2026). \emph{HTML Living Standard}. \url{https://html.spec.whatwg.org/}
-  \item W3C. (2018). \emph{Web Content Accessibility Guidelines (WCAG) 2.1}. \url{https://www.w3.org/TR/WCAG21/}
-  \item MDN Web Docs. (2026). CSS Grid Layout, Flexbox y \cod{conic-gradient()}. \url{https://developer.mozilla.org/}
-  \item Nielsen, J. (1994). \emph{10 Usability Heuristics for User Interface Design}. Nielsen Norman Group.
-  \item Naciones Unidas. (2015). \emph{Transformar nuestro mundo: la Agenda 2030 para el Desarrollo Sostenible}.
-  \item UNESCO. (1988). \emph{Pre-Hispanic City of Chichen-Itza}. World Heritage List, ref. 483.
-  \item INAH. Zona Arqueológica de Chichén Itzá. \url{https://www.inah.gob.mx/}
-\end{enumerate}
 
 \input{implementacion.tex}
+\input{mejoras.tex}
+\input{referencias.tex}
 \end{document}

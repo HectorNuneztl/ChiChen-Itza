@@ -17,7 +17,8 @@ Todas las rutas se prefijan con `/api`. El cuerpo de mutaciones es un objeto `ap
 | GET /recorridos/:id | Inscrito o guía asignado | ID por ruta | 200; revisión, estado, itinerario, presencia, chat y perfil propio |
 | POST /recorridos/:id/reservas | Participante activo | {} | 201; la repetición conserva una misma reserva |
 | DELETE /recorridos/:id/reservas | Inscrito | {} | 200; libera la plaza o conserva el historial al finalizar |
-| POST /recorridos/:id/acciones | Participante con sesión activa en la sala | tipo, campos según operación | 201; ID y revisión confirmada |
+| POST /recorridos/:id/acciones | Participante con sesión activa en la sala | tipo, campos según operación y `lamport` opcional (reloj del cliente) | 201; ID, revisión confirmada, `lamport` y `nodo` que atendió |
+| GET /recomendaciones | Participante | — | 200; `fuente` (`neo4j` o `mysql`) y hasta 5 recorridos con su `afinidad` |
 | POST /recorridos/:id/calificaciones | Asistente del recorrido guiado finalizado | valor entero 1 a 5, comentario opcional | 201; una calificación por participante y recorrido |
 | GET /admin/catalogos | Administrador | — | 200; catálogos y presencia |
 | POST /admin/:entidad | Administrador | Datos del formulario | 201 con ID y revisión |
@@ -44,11 +45,15 @@ Las acciones `INICIAR` y `FINALIZAR` son del guía asignado o del visitante indi
 | Evento | Origen → destino | Cuerpo | Condición |
 |---|---|---|---|
 | recorrido:entrar | Cliente → servidor | ID de recorrido y función de confirmación | El servidor valida cookie, cuenta activa y reserva o asignación de guía; responde con ok y mensaje si falla |
-| recorrido:cambio | Servidor → sala autorizada | id, revision | La revisión entera representa un commit. null indica un cambio de presencia |
+| recorrido:cambio | Servidor → sala autorizada | id, revision y, si viene de una acción, lamport y nodo | La revisión entera representa un commit. null indica un cambio de presencia. El cliente aplica max(L, lamport) + 1 |
 | sesion:latencia | Cliente → servidor | Muestra previa en milisegundos y función de confirmación | Registra la muestra válida en la sesión de sala |
 | disconnect | Socket.IO → servidor y cliente | Motivo del transporte | Se retira la conexión; la última pestaña de esa persona activa un periodo de reconexión de ocho segundos |
 
 El socket identifica a la persona por la cookie y nunca utiliza un rol declarado por el navegador. La notificación contiene el ID y la revisión. El cliente solicita por HTTP la instantánea autorizada; el chat y el perfil se incluyen solo en esa respuesta. Al reconectar, repite la entrada a la sala y recupera el estado persistente. Varias pestañas de la misma cuenta producen una sola presencia visual por recorrido.
+
+## Reloj de Lamport
+
+Cada nodo lógico (`Servidor`) y cada navegador llevan un reloj de Lamport. Al mandar una acción el cliente suma uno y lo manda en `lamport`; el nodo aplica `max(local, lamport) + 1`, guarda `(lamport, nodo)` en la tabla `acciones` y, tras el commit, replica la acción a los demás nodos, que también ajustan su reloj. El chat se ordena por `(lamport, nodo)`. La revisión global sigue siendo la llave primaria.
 
 ## Alcance y decisiones
 

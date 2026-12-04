@@ -1,0 +1,102 @@
+{
+  "fecha": "2026-12-01T00:52:24.999Z",
+  "node": "v24.12.0",
+  "plataforma": "darwin-arm64",
+  "porPersona": 5,
+  "consultas": 40,
+  "resultados": [
+    {
+      "personas": 500,
+      "recorridos": 50,
+      "reservas": 2500,
+      "cargaMysqlMs": 52,
+      "cargaNeo4jMs": 516,
+      "mysql2": {
+        "mediana": 13.572,
+        "p95": 14.877,
+        "promedio": 13.689,
+        "n": 40
+      },
+      "neo4j2": {
+        "mediana": 9.542,
+        "p95": 18.664,
+        "promedio": 10.814,
+        "n": 40
+      },
+      "mysql3": {
+        "mediana": 78.728,
+        "p95": 94.624,
+        "promedio": 68.604,
+        "n": 40
+      },
+      "neo4j3": {
+        "mediana": 24.58,
+        "p95": 44.777,
+        "promedio": 25.825,
+        "n": 40
+      }
+    },
+    {
+      "personas": 2000,
+      "recorridos": 200,
+      "reservas": 10000,
+      "cargaMysqlMs": 124,
+      "cargaNeo4jMs": 467,
+      "mysql2": {
+        "mediana": 61.824,
+        "p95": 64.199,
+        "promedio": 61.467,
+        "n": 40
+      },
+      "neo4j2": {
+        "mediana": 6.179,
+        "p95": 19.997,
+        "promedio": 7.423,
+        "n": 40
+      },
+      "mysql3": {
+        "mediana": 121.066,
+        "p95": 346.159,
+        "promedio": 165.169,
+        "n": 40
+      },
+      "neo4j3": {
+        "mediana": 19.88,
+        "p95": 49.248,
+        "promedio": 23.046,
+        "n": 40
+      }
+    },
+    {
+      "personas": 8000,
+      "recorridos": 800,
+      "reservas": 40000,
+      "cargaMysqlMs": 295,
+      "cargaNeo4jMs": 1218,
+      "mysql2": {
+        "mediana": 267.084,
+        "p95": 273.059,
+        "promedio": 267.035,
+        "n": 40
+      },
+      "neo4j2": {
+        "mediana": 5.998,
+        "p95": 21.518,
+        "promedio": 8.276,
+        "n": 40
+      },
+      "mysql3": {
+        "mediana": 354.493,
+        "p95": 1322.247,
+        "promedio": 607.385,
+        "n": 40
+      },
+      "neo4j3": {
+        "mediana": 53.696,
+        "p95": 134.742,
+        "promedio": 64.109,
+        "n": 40
+      }
+    }
+  ]
+}

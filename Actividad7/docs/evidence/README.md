@@ -6,5 +6,7 @@
 - **05**. Historial y calificación efectiva al finalizar un recorrido.
 - **pruebas.txt**. Salida del ejecutor de Node para las pruebas del modelo, integración y navegador.
 - **reinicio-mysql.txt**. Resumen consultado antes y después del apagado y arranque de MySQL 8.4.11 sobre el mismo directorio InnoDB.
+- **06-visor-reloj-lamport-webpack.png**. Visor servido desde `dist/` (Webpack) con el reloj de Lamport del cliente en la barra.
+- **pruebas-segunda-entrega.txt**. Salida de las pruebas después de agregar Lamport, Neo4j y Webpack.
 
 Las cuentas y los recorridos que aparecen en las imágenes son datos de demostración. Las capturas se generan con `EVIDENCIAS_DIR=docs/evidence npm run test:navegador`.

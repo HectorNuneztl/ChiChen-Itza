@@ -2,6 +2,7 @@
 import { Accion, NivelAcceso, exigir, clave, opcion, texto } from './modelos.js';
 import { fila, itinerario, participante, recorrido } from './catalogos.js';
 
+// recorridos, zonas y roles para las páginas públicas
 export async function catalogoPublico(repo, actor) {
   const recorridos = await repo.sql(`SELECT r.id,r.nombre,r.tipo,r.idioma,r.fechaHora,r.duracionMin,r.cupo,r.estado,
     u.nombre AS guia,(SELECT COUNT(*) FROM inscripciones i WHERE i.recorrido=r.id AND i.activo
@@ -13,6 +14,7 @@ export async function catalogoPublico(repo, actor) {
   return { recorridos, zonas, roles };
 }
 
+// reserva usando la regla del modelo
 export async function reservar(repo, id, usuario) {
   const modelo = await recorrido(repo, id);
   exigir(modelo.guia?.id !== usuario.id, 'El guía ya tiene acceso al recorrido.', 409);
@@ -23,6 +25,7 @@ export async function reservar(repo, id, usuario) {
   return { id };
 }
 
+// revisa que el usuario pueda ver el recorrido
 export async function validarSala(repo, id, usuario) {
   const registro = await fila(repo, 'recorridos', id);
   const inscripcion = await repo.uno('SELECT * FROM inscripciones WHERE recorrido=? AND participante=?', [id, usuario]);
@@ -31,6 +34,7 @@ export async function validarSala(repo, id, usuario) {
   return { registro, inscripcion };
 }
 
+// instantánea completa del visor (5 consultas en paralelo)
 export async function verRecorrido(repo, id, usuario, presencia) {
   const { registro, inscripcion } = await validarSala(repo, id, usuario);
   const [zonas, personas, mensajes, perfil, voto] = await Promise.all([
@@ -38,8 +42,10 @@ export async function verRecorrido(repo, id, usuario, presencia) {
     repo.sql(`SELECT u.id,u.pais,a.alias,a.color,a.rol,i.zona,i.silenciado
       FROM inscritos_vivos i JOIN usuarios u ON u.id=i.participante JOIN avatares a ON a.usuario=u.id
       WHERE i.recorrido=? AND u.estadoCuenta='ACTIVA' ORDER BY a.alias`, [id]),
-    repo.sql(`SELECT * FROM (SELECT revision,participante,alias,tipo,mensaje,fecha FROM acciones
-      WHERE recorrido=? AND tipo IN ('CHAT','GESTO') ORDER BY revision DESC LIMIT 60) AS recientes ORDER BY revision`, [id]),
+    // últimos 60 mensajes ordenados por (lamport, nodo), el orden total de Lamport
+    repo.sql(`SELECT * FROM (SELECT revision,participante,alias,tipo,mensaje,fecha,lamport,nodo FROM acciones
+      WHERE recorrido=? AND tipo IN ('CHAT','GESTO') ORDER BY revision DESC LIMIT 60) AS recientes
+      ORDER BY lamport,nodo,revision`, [id]),
     repo.uno(`SELECT a.alias,a.rol,r.nivelAccesoMax,p.subtitulos FROM avatares a
       JOIN roles r ON r.id=a.rol JOIN participantes p ON p.usuario=a.usuario WHERE a.usuario=?`, [usuario]),
     repo.uno('SELECT valor FROM calificaciones WHERE recorrido=? AND emisor=?', [id, usuario])
@@ -66,6 +72,7 @@ async function colocar(repo, modelo, zona, personas) {
   }
 }
 
+// aplica una acción del visor dentro de la transacción
 export async function aplicarAccion(repo, id, usuario, sesion, entrada, revision) {
   const { registro, inscripcion } = await validarSala(repo, id, usuario);
   const modelo = await recorrido(repo, id, registro);
@@ -74,7 +81,11 @@ export async function aplicarAccion(repo, id, usuario, sesion, entrada, revision
   const tipo = opcion(entrada.tipo, ['INICIAR', 'MOVER', 'CHAT', 'GESTO', 'HABILITAR', 'MODERAR', 'FINALIZAR'], 'Acción');
   exigir(esGuia || inscripcion?.activo, 'La inscripción no está activa.', 403);
   exigir(actor.estadoCuenta === 'ACTIVA' && sesion?.usuario.id === actor.id, 'Conéctate al visor para continuar.', 409);
-  const accion = new Accion(tipo, revision, sesion, sesion.usuario.avatar);
+  // el cliente manda su reloj; el nodo aplica max(local, remoto) + 1
+  const remoto = entrada.lamport ?? 0;
+  exigir(Number.isSafeInteger(remoto) && remoto >= 0, 'Reloj lógico inválido.');
+  const lamport = sesion.servidor.marcar(remoto);
+  const accion = new Accion(tipo, lamport, sesion, sesion.usuario.avatar);
   const dirige = esGuia || modelo.tipo === 'INDIVIDUAL';
   let zonaAccion = null;
   let mensaje = null;
@@ -131,12 +142,15 @@ export async function aplicarAccion(repo, id, usuario, sesion, entrada, revision
         mensaje = tipo === 'CHAT' ? actor.enviarMensaje(entrada.mensaje) : 'Levantó la mano.';
       }
     }
-    await repo.sql(`INSERT INTO acciones (revision,recorrido,participante,sesion,alias,tipo,zona,mensaje)
-      VALUES (?,?,?,?,?,?,?,?)`, [revision, id, usuario, sesion.id, actor.avatar.alias, tipo, zonaAccion, mensaje]);
+    // se guarda la revisión (orden de commit) y también la marca (lamport, nodo)
+    await repo.sql(`INSERT INTO acciones (revision,recorrido,participante,sesion,alias,tipo,zona,mensaje,lamport,nodo)
+      VALUES (?,?,?,?,?,?,?,?,?,?)`, [revision, id, usuario, sesion.id, actor.avatar.alias, tipo, zonaAccion, mensaje,
+      lamport, sesion.servidor.nodo]);
   });
-  return { id, accion };
+  return { id, accion, lamport, nodo: sesion.servidor.nodo };
 }
 
+// salir del recorrido
 export async function salirRecorrido(repo, id, usuario) {
   const { registro, inscripcion } = await validarSala(repo, id, usuario);
   exigir(registro.guia !== usuario, 'El guía puede finalizar el recorrido en vez de abandonarlo.', 409);
@@ -156,6 +170,7 @@ export async function salirRecorrido(repo, id, usuario) {
   return { id };
 }
 
+// calificación de 1 a 5 al terminar
 export async function calificarRecorrido(repo, id, usuario, datos) {
   const { registro, inscripcion } = await validarSala(repo, id, usuario);
   exigir(registro.estado === 'FINALIZADO' && registro.guia && inscripcion?.activo,
@@ -168,6 +183,7 @@ export async function calificarRecorrido(repo, id, usuario, datos) {
   return { id };
 }
 
+// estadísticas: 6 consultas en paralelo
 export async function estadisticas(repo, dias, presencia, usuario) {
   const periodo = opcion(dias, [7, 30, 90], 'Periodo');
   const [resumen, guias, zonas, historial, nodos, personales] = await Promise.all([
@@ -192,6 +208,6 @@ export async function estadisticas(repo, dias, presencia, usuario) {
   ]);
   return {
     resumen: { ...resumen, latencia: presencia.latencia() }, guias, zonas, historial, personales,
-    servidores: nodos.map(n => ({ ...n, conectados: presencia.carga(n.id) }))
+    servidores: nodos.map(n => ({ ...n, conectados: presencia.carga(n.id), lamport: presencia.relojes()[n.id] ?? 0 }))
   };
 }

@@ -15,3 +15,5 @@
 .ejes span { max-width: 18%; overflow-wrap: anywhere; }
 /* Texto solo para lectores de pantalla (p. ej., el caption de las tablas). */
 .solo-lector { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* la pirámide ahora es <img>, se ajusta al ancho */
+.heroe-ilustracion { max-width: 100%; height: auto; }

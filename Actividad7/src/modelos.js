@@ -1,6 +1,8 @@
 // Modelo de dominio de la Actividad 7. Las asociaciones se conservan en campos privados.
 import { randomUUID } from 'node:crypto';
+import { RelojLamport } from './lamport.js';
 
+// error con código HTTP
 export class ErrorDominio extends Error {
   constructor(mensaje, estado = 422) {
     super(mensaje);
@@ -8,43 +10,51 @@ export class ErrorDominio extends Error {
   }
 }
 
+// si no se cumple la condición lanza ErrorDominio
 export function exigir(condicion, mensaje, estado) {
   if (!condicion) throw new ErrorDominio(mensaje, estado);
 }
 
+// texto obligatorio con largo máximo
 export function texto(valor, nombre, maximo = 100) {
   exigir(typeof valor === 'string' && valor.trim().length > 0 && valor.trim().length <= maximo,
     `${nombre} debe tener entre 1 y ${maximo} caracteres.`);
   return valor.trim();
 }
 
+// entero dentro de un rango
 export function entero(valor, nombre, minimo, maximo) {
   exigir(Number.isInteger(valor) && valor >= minimo && valor <= maximo,
     `${nombre} debe ser un entero entre ${minimo} y ${maximo}.`);
   return valor;
 }
 
+// valor que debe estar en una lista
 export function opcion(valor, opciones, nombre) {
   exigir(opciones.includes(valor), `${nombre} no es válido.`);
   return valor;
 }
 
+// id seguro (letras, números, - y _)
 export function clave(valor) {
   exigir(typeof valor === 'string' && /^[a-zA-Z0-9_-]{1,48}$/.test(valor), 'Identificador inválido.');
   return valor;
 }
 
+// correo en minúsculas y con formato válido
 function correoValido(valor) {
   const correo = texto(valor, 'Correo', 254).toLowerCase();
   exigir(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo), 'Correo inválido.');
   return correo;
 }
 
+// revisa que sea instancia de la clase esperada
 function referencia(objeto, tipo) {
   exigir(objeto instanceof tipo, `Se requiere una instancia de ${tipo.name}.`);
   return objeto;
 }
 
+// colección sin repetidos y con cardinalidad mínima
 function coleccion(elementos, tipo, obtenerClave, minimo = 0) {
   exigir(Array.isArray(elementos) && elementos.length >= minimo, 'Cardinalidad inválida.');
   const resultado = new Map();
@@ -57,6 +67,7 @@ function coleccion(elementos, tipo, obtenerClave, minimo = 0) {
   return resultado;
 }
 
+// enumeraciones del UML
 export const NivelAcceso = Object.freeze({ PUBLICA: 0, RESTRINGIDA: 1, CERRADA: 2 });
 export const EstadoConexion = Object.freeze(['EN_LINEA', 'RECONECTANDO', 'DESCONECTADO']);
 export const EstadoRecorrido = Object.freeze(['PROGRAMADO', 'EN_CURSO', 'FINALIZADO']);
@@ -64,6 +75,7 @@ export const EstadoCuenta = Object.freeze(['ACTIVA', 'SUSPENDIDA']);
 export const EstadoServidor = Object.freeze(['ACTIVO', 'MANTENIMIENTO', 'INACTIVO']);
 export const TipoAccion = Object.freeze(['INICIAR', 'MOVER', 'CHAT', 'GESTO', 'HABILITAR', 'MODERAR', 'FINALIZAR']);
 
+// permiso que se le da a un rol
 export class Permiso {
   #clave; #descripcion;
   constructor(id, descripcion) {
@@ -74,6 +86,7 @@ export class Permiso {
   get descripcion() { return this.#descripcion; }
 }
 
+// rol con nivel de acceso máximo y permisos
 export class Rol {
   #nombre; #nivelAccesoMax; #permisos;
   constructor(nombre, nivel, permisos) {
@@ -88,6 +101,7 @@ export class Rol {
   }
 }
 
+// zona del sitio con nivel de acceso y capacidad
 export class ZonaArqueologica {
   #clave; #nombre; #nivelAcceso; #capacidad; #coordenadas; #avatares = new Set();
   constructor({ id, nombre, nivelAcceso, capacidad, x, y }) {
@@ -155,6 +169,7 @@ export class Avatar {
   actualizarEstado(estado) { this.#estado = opcion(estado, EstadoConexion, 'Conexión'); }
 }
 
+// región con uno o más servidores
 export class ZonaGeografica {
   #region; #husoHorario; #servidores;
   constructor(region, huso, servidores) {
@@ -207,6 +222,7 @@ export class Usuario {
   }
 }
 
+// participante con avatar y región
 export class Participante extends Usuario {
   #reputacion; #idioma; #avatar; #zonaGeografica;
   constructor(datos, avatar, region) {
@@ -278,6 +294,7 @@ export class GuiaTurista extends Participante {
   }
 }
 
+// administrador del sistema
 export class Administrador extends Usuario {
   #nivel;
   constructor(datos) {
@@ -363,6 +380,7 @@ export class Recorrido {
   }
 }
 
+// calificación de un participante a un guía
 export class Calificacion {
   #emisor; #guia; #valor; #comentario; #fecha;
   constructor(emisor, guia, valor, comentario) {
@@ -378,15 +396,21 @@ export class Calificacion {
   get fecha() { return this.#fecha; }
 }
 
+// nodo lógico: sesiones, acciones replicadas y su reloj de Lamport
 export class Servidor {
-  #nodo; #host; #capacidad; #estado; #sesiones = new Map(); #acciones = new Map();
-  constructor({ id, host, capacidad, estado }) {
+  #nodo; #host; #capacidad; #estado; #sesiones = new Map(); #acciones = new Map(); #reloj;
+  constructor({ id, host, capacidad, estado, lamport = 0 }) {
     this.#nodo = clave(id);
     this.#host = texto(host, 'Host', 200);
     this.#capacidad = entero(capacidad, 'Capacidad', 1, 100000);
     this.#estado = opcion(estado, EstadoServidor, 'Estado del servidor');
+    // cada nodo tiene su propio reloj de Lamport
+    this.#reloj = new RelojLamport(Number(lamport));
   }
   get nodo() { return this.#nodo; }
+  get lamport() { return this.#reloj.valor; }
+  // evento que llega de un cliente: aplica la regla de recepción
+  marcar(remoto = 0) { return this.#reloj.recibir(remoto); }
   get host() { return this.#host; }
   get capacidad() { return this.#capacidad; }
   get carga() { return this.#sesiones.size; }
@@ -404,13 +428,23 @@ export class Servidor {
     this.#sesiones.delete(sesion.id);
     sesion.cerrar();
   }
-  /** Las acciones se identifican por (reloj, nodo): dos nodos pueden emitir el mismo valor de Lamport. */
+  // la llave es (reloj, nodo) porque dos nodos pueden sacar el mismo número
   replicarEstado(accion) {
     referencia(accion, Accion);
     const llave = accion.relojLamport + ':' + accion.sesion.servidor.nodo;
     if (this.#acciones.has(llave)) return false;
     this.#acciones.set(llave, accion);
+    // solo se guardan las últimas 500 para no llenar la memoria
+    if (this.#acciones.size > 500) this.#acciones.delete(this.#acciones.keys().next().value);
+    // si viene de otro nodo es un mensaje recibido, así que se ajusta el reloj
+    if (accion.sesion.servidor !== this) this.#reloj.recibir(accion.relojLamport);
     return true;
+  }
+  // acciones replicadas en orden total (lamport, nodo)
+  historial() {
+    return [...this.#acciones.values()]
+      .map(a => ({ accion: a, lamport: a.relojLamport, nodo: a.sesion.servidor.nodo }))
+      .sort(RelojLamport.comparar).map(x => x.accion);
   }
   sincronizar(otro) {
     referencia(otro, Servidor);
@@ -443,6 +477,7 @@ export class Sesion {
   }
 }
 
+// acción del visor con marca de tiempo y reloj de Lamport
 export class Accion {
   #tipo; #timestamp; #relojLamport; #sesion; #avatar;
   constructor(tipo, reloj, sesion, avatar) {

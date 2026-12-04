@@ -1,0 +1,85 @@
+% Diagrama de secuencia UML: el guía mueve al grupo (MOVER) con marcas de Lamport. Generado a mano en TikZ.
+\begin{tikzpicture}[x=1cm,y=1cm,
+  sync/.style={-{Latex[length=2mm,width=1.6mm]},thin},
+  asyn/.style={-{Straight Barb[length=2mm]},thin},
+  ret/.style={-{Straight Barb[length=2mm]},thin,densely dashed},
+  lbl/.style={font=\footnotesize,above=0pt,inner sep=1pt,fill=white},
+  cab/.style={draw,fill=black!4,minimum height=.75cm,minimum width=2.4cm,inner sep=3pt,font=\small}]
+\node[cab] at (0.0,0) {\textit{guía}\,:\,Visor};
+\draw[densely dashed,gray] (0.0,-0.38) -- (0.0,-18.68);
+\node[cab] at (3.3,0) {:\,API Express};
+\draw[densely dashed,gray] (3.3,-0.38) -- (3.3,-18.68);
+\node[cab] at (6.6,0) {\textit{nodo}\,:\,Servidor};
+\draw[densely dashed,gray] (6.6,-0.38) -- (6.6,-18.68);
+\node[cab] at (9.9,0) {\textit{guía}\,:\,GuiaTurista};
+\draw[densely dashed,gray] (9.9,-0.38) -- (9.9,-18.68);
+\node[cab] at (13.2,0) {\textit{r}\,:\,Recorrido};
+\draw[densely dashed,gray] (13.2,-0.38) -- (13.2,-18.68);
+\node[cab] at (16.5,0) {:\,Repositorio};
+\draw[densely dashed,gray] (16.5,-0.38) -- (16.5,-18.68);
+\node[cab] at (19.8,0) {:\,Presencia};
+\draw[densely dashed,gray] (19.8,-0.38) -- (19.8,-18.68);
+\node[cab] at (23.1,0) {\textit{visitante}\,:\,Visor};
+\draw[densely dashed,gray] (23.1,-0.38) -- (23.1,-18.68);
+\draw (-1.35,-6.28) rectangle (24.45,-18.33);
+\draw (-1.35,-6.70) -- ++(0.62,0) -- ++(0.13,0.13) -- (-0.60,-6.28);
+\node[font=\footnotesize\bfseries,anchor=north west,inner sep=2pt] at (-1.35,-6.28) {alt};
+\draw[dashed] (-1.35,-15.12) -- (24.45,-15.12);
+\node[font=\footnotesize,anchor=north west,inner sep=2pt,fill=white] at (-1.33,-15.14) {[else]};
+\draw[fill=white] (6.50,-4.11) rectangle (6.70,-4.71);
+\draw[fill=white] (13.10,-5.91) rectangle (13.30,-6.93);
+\draw[fill=white] (9.80,-5.31) rectangle (10.00,-7.53);
+\draw[fill=white] (16.54,-8.13) rectangle (16.74,-8.73);
+\draw[fill=white] (3.34,-3.51) rectangle (3.54,-9.33);
+\draw[fill=white] (16.40,-2.10) rectangle (16.60,-10.65);
+\draw[fill=white] (19.70,-11.25) rectangle (19.90,-12.39);
+\draw[fill=white] (3.20,-1.50) rectangle (3.40,-12.99);
+\draw[fill=white] (-0.10,-1.35) rectangle (0.10,-14.03);
+\draw[fill=white] (0.04,-13.73) rectangle (0.24,-13.95);
+\draw[fill=white] (23.14,-12.84) rectangle (23.34,-13.06);
+\draw[fill=white] (3.20,-14.07) rectangle (3.40,-14.67);
+\draw[fill=white] (23.00,-12.34) rectangle (23.20,-14.82);
+\draw[fill=white] (13.10,-15.37) rectangle (13.30,-15.72);
+\draw[fill=white] (9.80,-15.37) rectangle (10.00,-16.32);
+\draw[fill=white] (16.40,-16.92) rectangle (16.60,-17.68);
+\draw[fill=white] (16.54,-17.43) rectangle (16.74,-17.63);
+\draw[fill=white] (3.20,-15.37) rectangle (3.40,-17.97);
+\draw[fill=white] (-0.10,-15.37) rectangle (0.10,-18.07);
+\draw[sync] (0.10,-1.50) -- node[lbl,pos=0.5,align=center]{POST /acciones\\\{MOVER, zona, lamport: $t$\}} (3.20,-1.50);
+\draw[sync] (3.40,-2.10) -- node[lbl,pos=0.5]{escribir(operación)} (16.40,-2.10);
+\draw[sync] (16.60,-2.70) -- ++(0.45,0) |- (16.74,-3.05);
+\node[lbl,anchor=west] at (17.10,-2.88) {BEGIN; SELECT revisión FOR UPDATE};
+\draw[sync] (16.40,-3.51) -- node[lbl,pos=0.5]{operación(repo, revisión)} (3.54,-3.51);
+\draw[sync] (3.54,-4.11) -- node[lbl,pos=0.5]{marcar($t$)} (6.50,-4.11);
+\draw[ret] (6.50,-4.71) -- node[lbl,pos=0.5]{$L=\max(L_{nodo},t)+1$} (3.54,-4.71);
+\draw[sync] (3.54,-5.31) -- node[lbl,pos=0.5]{moverGrupo(zona)} (9.80,-5.31);
+\draw[sync] (10.00,-5.91) -- node[lbl,pos=0.5]{mover(zona)} (13.10,-5.91);
+\draw[ret] (13.10,-6.93) -- node[lbl,pos=0.5]{índice++} (10.00,-6.93);
+\draw[ret] (9.80,-7.53) -- node[lbl,pos=0.5]{} (3.54,-7.53);
+\draw[sync] (3.54,-8.13) -- node[lbl,pos=0.5]{INSERT acción(revisión, $L$, nodo)} (16.54,-8.13);
+\draw[ret] (16.54,-8.73) -- node[lbl,pos=0.5]{} (3.54,-8.73);
+\draw[ret] (3.54,-9.33) -- node[lbl,pos=0.5]{datos} (16.40,-9.33);
+\draw[sync] (16.60,-9.93) -- ++(0.45,0) |- (16.74,-10.23);
+\node[lbl,anchor=west] at (17.10,-10.08) {COMMIT; revisión $+1$};
+\draw[ret] (16.40,-10.65) -- node[lbl,pos=0.5]{\{datos, revisión\}} (3.40,-10.65);
+\draw[sync] (3.40,-11.25) -- node[lbl,pos=0.5]{replicar(acción) $\Rightarrow$ cada otro nodo: recibir($L$)} (19.70,-11.25);
+\draw[sync] (3.40,-11.85) -- node[lbl,pos=0.35]{emitir(id, revisión, $L$)} (19.70,-11.85);
+\draw[asyn] (19.90,-12.39) -- node[lbl,pos=0.5,align=center]{recorrido:cambio\\\{id, revisión, $L$\}} (23.00,-12.39);
+\draw[ret] (3.20,-12.99) -- node[lbl,pos=0.55]{201 \{revisión, lamport: $L$\}} (0.10,-12.99);
+\draw[sync] (0.10,-13.53) -- ++(0.45,0) |- (0.24,-13.83);
+\node[lbl,anchor=west] at (0.60,-13.68) {$L_{cli}=\max(L_{cli},L)+1$};
+\draw[sync] (23.20,-12.64) -- ++(0.45,0) |- (23.34,-12.94);
+\node[lbl,anchor=west] at (23.70,-12.79) {};
+\node[lbl,anchor=east] at (22.95,-12.94) {$L_{cli}=\max(L_{cli},L)+1$};
+\draw[sync] (23.00,-14.07) -- node[lbl,pos=0.6]{GET /recorridos/:id (instantánea)} (3.40,-14.07);
+\draw[ret] (3.40,-14.67) -- node[lbl,pos=0.6]{200 estado autorizado; redibuja el mapa} (23.00,-14.67);
+\draw[ret] (13.10,-15.72) -- node[lbl,pos=0.5]{ErrorDominio(409)} (10.00,-15.72);
+\draw[ret] (9.80,-16.32) -- node[lbl,pos=0.5]{ErrorDominio(409)} (3.40,-16.32);
+\draw[sync] (3.40,-16.92) -- node[lbl,pos=0.5]{excepción} (16.40,-16.92);
+\draw[sync] (16.60,-17.23) -- ++(0.45,0) |- (16.74,-17.53);
+\node[lbl,anchor=west] at (17.10,-17.38) {ROLLBACK};
+\draw[ret] (3.20,-17.97) -- node[lbl,pos=0.5]{409 \{mensaje\}} (0.10,-17.97);
+\node[font=\footnotesize,anchor=north west,inner sep=2pt,fill=white] at (-0.50,-6.31) {[la zona es la siguiente, está abierta, el rol tiene permiso y hay cupo]};
+\node[draw,fill=yellow!12,font=\footnotesize,align=left,text width=3.9cm,anchor=north west,inner sep=3pt] (nota) at (19.6,-4.11) {La fila \texttt{reloj} queda bloqueada hasta COMMIT o ROLLBACK: dos escrituras sobre el mismo cupo se atienden en fila.};
+\draw[densely dotted] (nota.north west) -- (17.10,-2.88);
+\end{tikzpicture}

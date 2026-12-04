@@ -17,13 +17,16 @@
     }
   }
 
+  // crea un elemento con clase y texto (sin innerHTML)
   const el = (tag, clase, contenido) => {
     const nodo = document.createElement(tag);
     if (clase) nodo.className = clase;
     if (contenido !== undefined) nodo.textContent = contenido;
     return nodo;
   };
+  // contenedor principal de la página
   const principal = () => document.querySelector('main > .contenedor');
+  // textos bonitos para los valores del sistema
   const rotulos = {
     PUBLICA: 'Pública', RESTRINGIDA: 'Restringida', CERRADA: 'Cerrada',
     EN_LINEA: 'En línea', RECONECTANDO: 'Reconectando', DESCONECTADO: 'Desconectado',
@@ -33,6 +36,7 @@
     estudiante: 'Estudiante', investigador: 'Investigador'
   };
 
+  // muestra un mensaje arriba de la página
   function aviso(mensaje = '', tipo = 'info') {
     const area = document.getElementById('estado-api');
     area.className = 'aviso aviso-' + tipo;
@@ -40,6 +44,7 @@
     area.hidden = !mensaje;
   }
 
+  // desactiva el botón mientras corre la operación y muestra errores
   async function conCarga(boton, operacion) {
     if (boton) { boton.disabled = true; boton.setAttribute('aria-busy', 'true'); }
     aviso();
@@ -50,6 +55,7 @@
     }
   }
 
+  // panel de sesión: nombre y salir, o formulario de login
   function mostrarSesion(usuario) {
     const panel = document.getElementById('sesion-panel');
     panel.replaceChildren();
@@ -93,6 +99,7 @@
     panel.append(form);
   }
 
+  // llena un <select> con opciones
   function selector(id, opciones, inicial = null) {
     const select = document.getElementById(id);
     if (!select) return;
@@ -101,6 +108,7 @@
     for (const [valor, nombre] of opciones) select.append(new Option(nombre, valor));
   }
 
+  // etiqueta de color según el estado o rol
   function etiqueta(valor) {
     const clase = ['ACTIVA', 'ACTIVO', 'EN_LINEA', 'PUBLICA', 'EN_CURSO'].includes(valor) ? 'ok'
       : ['SUSPENDIDA', 'INACTIVO', 'DESCONECTADO', 'CERRADA'].includes(valor) ? 'off'
@@ -109,12 +117,15 @@
     return el('span', 'etiqueta' + (clase ? ' etiqueta-' + clase : ''), rotulos[valor] ?? valor);
   }
 
+  // fecha UTC a la hora local del usuario
   function fechaLocal(fecha) {
     return new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' })
       .format(new Date(fecha.replace(' ', 'T') + 'Z'));
   }
 
+  // url del visor de un recorrido
   const abrirVisor = id => '/recorrido.html?id=' + encodeURIComponent(id);
+  // al cargar: agrega el panel de sesión y el área de avisos
   $(() => {
     const estado = el('div');
     estado.id = 'estado-api';
@@ -133,5 +144,6 @@
     }));
   }
 
+  // lo que usan los demás scripts
   window.chichen = { api, el, aviso, conCarga, selector, iniciar, rotulos, etiqueta, fechaLocal, abrirVisor };
 })();

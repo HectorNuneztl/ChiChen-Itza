@@ -2,6 +2,7 @@
 (() => {
   const { api, el, iniciar, conCarga } = window.chichen;
 
+  // dibuja barras horizontales con css
   function barras(lista, valores, tipo) {
     lista.replaceChildren();
     if (!valores.length) lista.append(el('li', '', 'Sin datos para el periodo.'));
@@ -19,6 +20,7 @@
   const promedio = valor => valor === null ? '—' : Number(valor).toFixed(1) + ' / 5';
 
   iniciar(async usuario => {
+    // pide las estadísticas del periodo elegido
     async function actualizar() {
       const periodo = $('#periodo').val();
       const datos = await api('/estadisticas?dias=' + periodo);
@@ -32,7 +34,8 @@
       barras(listaGuias, guias.map(g => [g.nombre, Number(g.promedio) * 20, Number(g.promedio).toFixed(1)]), 'ocre');
       barras(listaNodos, servidores.map(n => {
         const porcentaje = Math.round(n.conectados / n.capacidad * 100);
-        return [n.id, porcentaje, porcentaje + '%'];
+        // se muestra la carga y el reloj de Lamport actual del nodo
+        return [n.id + ' · L=' + n.lamport, porcentaje, porcentaje + '%'];
       }), '');
       $('.dona').attr({ 'data-texto': promedio(personales.promedio), 'aria-label': 'Reputación ' + promedio(personales.promedio) })
         .css('--v', Number(personales.promedio) * 20);
@@ -66,6 +69,7 @@
         cuerpo.append(fila);
       }
     }
+    // cambiar periodo (7, 30 o 90 días)
     $('#periodo').on('change', () => conCarga(null, actualizar));
     await actualizar();
   });
