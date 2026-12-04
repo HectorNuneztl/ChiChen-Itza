@@ -89,6 +89,12 @@ test('alta, cambio, baja de región y nodos, y límite del último nodo', async 
   assert.equal((await admin.pedir('/admin/regiones', 'POST', { ...region, huso: 'Ninguno' })).estado, 422);
   assert.equal((await admin.pedir('/admin/regiones', 'POST', region)).estado, 201);
   assert.equal((await admin.pedir('/admin/servidores/' + nodo, 'DELETE', { motivo: 'Comprobar cardinalidad' })).estado, 409);
+  // mover nodos entre regiones usa ZonaGeografica.quitarServidor/agregarServidor
+  const segundo = { id: nodo + '-b', host: nodo + '-b.invalid:3000', region: id, capacidad: 10, estado: 'ACTIVO' };
+  assert.equal((await admin.pedir('/admin/servidores', 'POST', segundo)).estado, 201);
+  assert.equal((await admin.pedir('/admin/servidores/' + nodo, 'PATCH', { ...region.servidor, region: 'mx' })).estado, 200);
+  assert.equal((await admin.pedir('/admin/servidores/' + segundo.id, 'PATCH', { ...segundo, region: 'mx' })).estado, 409);
+  assert.equal((await admin.pedir('/admin/servidores/' + nodo, 'DELETE', { motivo: 'Fin de prueba' })).estado, 200);
   assert.equal((await admin.pedir('/admin/regiones/' + id, 'PATCH', { ...region, huso: 'America/Mexico_City' })).estado, 200);
   assert.equal((await admin.pedir('/admin/regiones/' + id, 'DELETE', { motivo: 'Fin de prueba' })).estado, 200);
   assert.equal(await app.bd.repo.uno('SELECT id FROM servidores WHERE id=?', [nodo]), null);
@@ -118,6 +124,11 @@ test('avatares: actualización autorizada, dueño inmutable y reposición 1:1', 
   });
   assert.equal(cambio.estado, 200);
   assert.equal((await app.bd.repo.sql('SELECT zona FROM guia_zona WHERE guia=?', [alta.datos.id])).length, 2);
+  // cambio de región del guía mediante Participante.cambiarZonaGeografica()
+  assert.equal((await admin.pedir('/admin/participantes/' + alta.datos.id, 'PATCH', {
+    ...base, password: '', region: 'eu', especialidades: ['ZN-PEL', 'ZN-CAS']
+  })).estado, 200);
+  assert.equal((await app.bd.repo.uno('SELECT region FROM participantes WHERE usuario=?', [alta.datos.id])).region, 'eu');
   assert.equal((await admin.pedir('/admin/participantes/' + a.usuario, 'DELETE', { motivo: 'Fin de prueba' })).estado, 200);
   assert.equal((await publico.pedir('/sesion')).datos, null);
 });

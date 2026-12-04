@@ -123,6 +123,12 @@ export class RelojLamport {
 \label{fig:lamport}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{../evidence/06-visor-reloj-lamport-webpack.png}
+\caption{Visor compilado con Webpack durante la prueba de navegador. En la barra se ve el nodo (\cod{srv-eu-mad-02}) y el reloj de Lamport del cliente (1086: la prueba de integración había mandado una marca de 1000 y los nodos la propagaron).}
+\end{figure}
+
 La Figura~\ref{fig:secuencia-uml} muestra el mismo flujo como diagrama de secuencia UML 2.5, con los objetos que intervienen: el visor del guía, la API, el nodo lógico que atiende la sesión, los objetos de dominio \emph{GuiaTurista} y \emph{Recorrido}, el repositorio de MySQL y el módulo de presencia de Socket.IO. Las flechas con punta llena son llamadas síncronas, las punteadas son respuestas y la de punta abierta hacia el visitante es un mensaje asíncrono. El fragmento \texttt{alt} separa el caso válido del caso en que el modelo rechaza el movimiento: en ese caso se hace ROLLBACK y nadie más recibe aviso. La marca de Lamport $t$ que manda el cliente se ajusta en el nodo ($L=\max(L_{nodo},t)+1$), viaja en la respuesta, en la réplica y en el aviso, y cada navegador vuelve a aplicar la regla de recepción.
 
 \begin{sidewaysfigure}
@@ -131,13 +137,6 @@ La Figura~\ref{fig:secuencia-uml} muestra el mismo flujo como diagrama de secuen
 \caption{Diagrama de secuencia UML de la acción MOVER: el guía avanza al grupo a la siguiente zona. Muestra las llamadas entre objetos, la transacción que serializa las escrituras, la marca de Lamport y el aviso asíncrono a los demás participantes.}
 \label{fig:secuencia-uml}
 \end{sidewaysfigure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.78\linewidth]{../evidence/06-visor-reloj-lamport-webpack.png}
-\caption{Visor compilado con Webpack durante la prueba de navegador. En la barra se ve el nodo (\cod{srv-eu-mad-02}) y el reloj de Lamport del cliente (1086: la prueba de integración había mandado una marca de 1000 y los nodos la propagaron).}
-\end{figure}
-
 \subsubsection*{Resultados}
 Para ver qué pasa \emph{sin} Lamport hicimos una simulación (\cod{bench/lamport.js}) con tres nodos que se mandan 3\,000 mensajes con retrasos de red de 5 a 80 ms. A dos de los nodos les desfasamos el reloj físico hasta cierto número de milisegundos. Luego contamos cuántas veces, ordenando por hora física, la recepción de un mensaje queda \emph{antes} que su envío (algo imposible en la realidad).
 
@@ -599,7 +598,7 @@ Con \cod{bench/front.js} levantamos el servidor real en cuatro variantes y carga
 
 \begin{table}[H]
 \centering\small
-\caption{Resumen de la página del visor (\cod{recorrido.html}), mediana de 8 cargas con red 4G simulada.}
+\caption{Resumen de la página del visor (\cod{recorrido.html}), mediana de 8 cargas con red 4G simulada.}\label{tab:webpack}
 \begin{tabular}{lrrrrr}
 \toprule
 \textbf{Variante} & \textbf{Peticiones} & \textbf{KB 1.\textsuperscript{a} visita} & \textbf{\cod{load} 1.\textsuperscript{a} (ms)} & \textbf{KB repetida} & \textbf{\cod{load} repetida (ms)} \\ \midrule
@@ -633,16 +632,27 @@ Webpack + gzip & Visor: 173 KB y 206 ms la primera vez; 135 ms al volver. & 60 K
 \end{tabularx}
 \end{table}
 
+\subsection{Sostenibilidad de la implementación}\label{sec:sostenibilidad7}
+
+Las consideraciones de la sección 5 siguen vigentes, pero agregar JavaScript, un servidor y una base de datos cambia el costo del sistema. Por eso medimos su efecto y tomamos decisiones para mantenerlo bajo.
+
+\textbf{ODS 13 (acción por el clima).} En la Actividad 6 presumíamos que no usábamos librerías JavaScript. Ahora usamos jQuery y Socket.IO, así que compilamos el front con Webpack y servimos los archivos comprimidos con gzip. El visor bajó de 173.3 a 60 KB en la primera visita, y en las siguientes solo se descargan 0.5 KB porque el navegador reutiliza lo que ya tiene en caché (Tabla~\ref{tab:webpack}). Menos bytes por visita significa menos energía en la red y en los dispositivos. Los avisos de Socket.IO también son pequeños: unos 199 bytes contra 520 de una petición HTTP por mensaje.
+
+\textbf{ODS 10 (reducción de desigualdades).} Un visor de 60 KB carga bien en celulares de gama baja y con conexiones lentas, que es justo el público que no puede viajar a Chichén Itzá. Las páginas siguen funcionando sin compilar (\cod{FRONT=public}), lo que facilita que otros las adapten.
+
+\textbf{Salud, seguridad y bienestar.} Las contraseñas se guardan derivadas con \emph{scrypt}, la cookie de sesión es \emph{HttpOnly} y \emph{SameSite}, y todas las consultas son parametrizadas. Además, hacer \emph{scrypt} asíncrono evita que un inicio de sesión congele el recorrido de los demás (Figura~\ref{fig:scrypt}), algo que se notaría como cortes en el chat y en el mapa. Neo4j quedó como opcional porque es otro servicio de unos 500 MB de RAM, y solo vale la pena encenderlo cuando los datos lo justifican.
+
 \subsection{Pruebas después de los cambios}
 
 \begin{table}[H]
 \centering\small
-\caption{Resultados de las pruebas con los cambios de esta sección.}
+\caption{Resultados de las pruebas de la segunda entrega, ejecutados en macOS con Node.js 24 y MySQL 8.4.13. Por eso difieren de la Tabla~
+ef{tab:pruebas1}, que corresponde a la primera entrega.}\label{tab:pruebas2}
 \begin{tabularx}{\linewidth}{p{3.2cm}r r r Y}
 \toprule
 \textbf{Grupo} & \textbf{Total} & \textbf{Éxito} & \textbf{Falla} & \textbf{Qué se agregó} \\ \midrule
-Modelo y Lamport & 15 & 15 & 0 & 4 pruebas nuevas del reloj (reglas, causalidad, desempate y réplica entre nodos). \\
-Integración & 9 & 9 & 0 & Marca de Lamport en las acciones y recomendaciones Neo4j = MySQL. \\
+Modelo y Lamport & 17 & 17 & 0 & 4 pruebas del reloj (reglas, causalidad, desempate y réplica entre nodos) y 2 de las asociaciones con \emph{ZonaGeografica}. \\
+Integración & 9 & 9 & 0 & Marca de Lamport en las acciones, recomendaciones Neo4j = MySQL, cambio de región de un guía y traslado de nodos entre regiones. \\
 Navegador (\cod{dist/}) & 3 & 3 & 0 & Las mismas 3 pruebas pasan con las páginas compiladas por Webpack\ldots \\
 Navegador (\cod{public/}) & 3 & 3 & 0 & \ldots y con las originales (\cod{FRONT=public}). \\
 \bottomrule

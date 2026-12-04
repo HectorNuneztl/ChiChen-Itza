@@ -78,6 +78,8 @@ export async function guardarParticipante(repo, id, datos, secreto, previo = nul
   const avatarId = previo?.avatarId ?? randomUUID();
   const rolAvatar = await rol(repo, datos.rol);
   const ubicacion = await region(repo, datos.region);
+  // al editar, el objeto se arma con su región anterior y la asociación cambia con su método
+  const regionInicial = previo && previo.region !== ubicacion.region ? await region(repo, previo.region) : ubicacion;
   const avatar = new Avatar({
     id: avatarId, alias: datos.alias, modelo3D: datos.modelo3D, rol: rolAvatar,
     zona: datos.zona ? await zona(repo, datos.zona) : null
@@ -89,10 +91,11 @@ export async function guardarParticipante(repo, id, datos, secreto, previo = nul
   if (esGuia) {
     exigir(Array.isArray(datos.especialidades) && datos.especialidades.length <= 40, 'Especialidades inválidas.');
     const especialidades = await Promise.all(datos.especialidades.map(z => zona(repo, z)));
-    cuenta = new GuiaTurista(perfil, avatar, ubicacion, especialidades);
+    cuenta = new GuiaTurista(perfil, avatar, regionInicial, especialidades);
   } else {
-    cuenta = new Participante(perfil, avatar, ubicacion);
+    cuenta = new Participante(perfil, avatar, regionInicial);
   }
+  if (regionInicial !== ubicacion) cuenta.cambiarZonaGeografica(ubicacion);
   const tipo = esGuia ? 'GUIA' : 'PARTICIPANTE';
   if (previo) {
     exigir(previo.tipo === tipo || !(await repo.uno('SELECT id FROM recorridos WHERE guia=? LIMIT 1', [id])),
@@ -109,7 +112,7 @@ export async function guardarParticipante(repo, id, datos, secreto, previo = nul
     await repo.sql('UPDATE usuarios SET tipo=?,nombre=?,correo=?,pais=?,estadoCuenta=?,secreto=COALESCE(?,secreto) WHERE id=?',
       [tipo, cuenta.nombre, cuenta.correo, cuenta.pais, cuenta.estadoCuenta, secreto, id]);
     await repo.sql('UPDATE participantes SET region=?,idioma=?,subtitulos=? WHERE usuario=?',
-      [ubicacion.region, cuenta.idioma, Boolean(datos.subtitulos), id]);
+      [cuenta.zonaGeografica.region, cuenta.idioma, Boolean(datos.subtitulos), id]);
     await repo.sql('UPDATE avatares SET alias=?,modelo3D=?,color=?,rol=?,zona=? WHERE usuario=?',
       [avatar.alias, avatar.modelo3D, color, rolAvatar.nombre, avatar.zona?.clave ?? null, id]);
     if (!esGuia && previo.tipo === 'GUIA') await repo.sql('DELETE FROM guias WHERE usuario=?', [id]);
@@ -249,16 +252,20 @@ export async function guardarCatalogo(repo, actor, entidad, editado, datos, secr
       await guardarRecorrido(repo, id, datos, editado ? await fila(repo, 'recorridos', id) : null);
     } else if (entidad === 'servidores') {
       const servidor = administrador.registrarServidor(new Servidor({ ...datos, id }));
-      await fila(repo, 'regiones', datos.region);
+      const destino = await region(repo, datos.region);
       const respaldo = datos.respaldo ? clave(datos.respaldo) : null;
       exigir(respaldo !== id, 'El nodo de respaldo debe ser diferente.');
       const valores = [servidor.host, datos.region, servidor.capacidad, datos.estado, respaldo];
       if (editado) {
         const previo = await fila(repo, 'servidores', id);
-        exigir(previo.region === datos.region || (await repo.sql('SELECT id FROM servidores WHERE region=?', [previo.region])).length > 1,
-          'La región debe conservar un nodo.', 409);
+        if (previo.region !== destino.region) {
+          // mover un nodo de región: sale de la anterior (que debe conservar uno) y entra a la nueva
+          (await region(repo, previo.region)).quitarServidor(id);
+          destino.agregarServidor(servidor);
+        }
         await repo.sql('UPDATE servidores SET host=?,region=?,capacidad=?,estado=?,respaldo=? WHERE id=?', [...valores, id]);
       } else {
+        destino.agregarServidor(servidor);
         await repo.sql('INSERT INTO servidores VALUES (?,?,?,?,?,?)', [id, ...valores]);
       }
     } else if (entidad === 'regiones') {
@@ -303,10 +310,7 @@ export async function borrarCatalogo(repo, actor, entidad, id, motivo, revision)
       await repo.sql('DELETE FROM regiones WHERE id=?', [id]);
     } else {
       const registro = await fila(repo, entidad, id);
-      if (entidad === 'servidores') {
-        const nodos = await repo.sql('SELECT id FROM servidores WHERE region=?', [registro.region]);
-        exigir(nodos.length > 1, 'La región debe conservar un nodo.', 409);
-      }
+      if (entidad === 'servidores') (await region(repo, registro.region)).quitarServidor(id);
       if (entidad === 'recorridos') {
         const inscrito = await repo.uno('SELECT participante FROM inscripciones WHERE recorrido=? LIMIT 1', [id]);
         exigir(registro.estado === 'PROGRAMADO' && !inscrito, 'El recorrido tiene reservas o historial.', 409);

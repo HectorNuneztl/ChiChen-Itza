@@ -181,6 +181,18 @@ export class ZonaGeografica {
   }
   get region() { return this.#region; }
   get husoHorario() { return this.#husoHorario; }
+  get servidores() { return [...this.#servidores.values()]; }
+  // composición ZonaGeografica -> Servidor (1..*): se manipula solo con estos dos métodos
+  agregarServidor(servidor) {
+    referencia(servidor, Servidor);
+    exigir(!this.#servidores.has(servidor.nodo), 'El nodo ya pertenece a la región.', 409);
+    this.#servidores.set(servidor.nodo, servidor);
+  }
+  quitarServidor(nodo) {
+    exigir(this.#servidores.has(nodo), 'El nodo no pertenece a la región.', 404);
+    exigir(this.#servidores.size > 1, 'La región debe conservar un nodo.', 409);
+    this.#servidores.delete(nodo);
+  }
   servidorMasCercano() {
     return [...this.#servidores.values()].filter(s => s.disponible)
       .sort((a, b) => a.carga / a.capacidad - b.carga / b.capacidad)[0] ?? null;
@@ -238,6 +250,8 @@ export class Participante extends Usuario {
   }
   get avatar() { return this.#avatar; }
   get zonaGeografica() { return this.#zonaGeografica; }
+  // asociación privada Participante (y GuiaTurista) -> ZonaGeografica: solo cambia por este método
+  cambiarZonaGeografica(region) { this.#zonaGeografica = referencia(region, ZonaGeografica); }
   get idioma() { return this.#idioma; }
   get reputacion() { return this.#reputacion; }
   unirseRecorrido(recorrido) { return referencia(recorrido, Recorrido).inscribir(this); }
@@ -469,6 +483,8 @@ export class Sesion {
     this.#latenciaMs = entero(latencia, 'Latencia', 0, 60000);
     this.#ultimoHeartbeat = Date.now();
   }
+  // ¿la sesión sigue vigente? El visor manda heartbeat cada 4 s; si en 60 s no llega ninguno, la sesión ya no acepta
+  // acciones. (Los 8 s de gracia para aparecer como "reconectando" los maneja la presencia de Socket.IO.)
   reconectar() { return this.#activa && Date.now() - this.#ultimoHeartbeat <= 60000; }
   cerrar() { this.#activa = false; this.#acciones.clear(); }
   registrar(accion) {
