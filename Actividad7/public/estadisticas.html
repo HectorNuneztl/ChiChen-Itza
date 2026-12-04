@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Estadísticas de recorridos y reputación de guías.">
+  <title>Estadísticas · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="/css/actividad7.css">
+  <script src="/vendor/jquery.js" defer></script>
+  <script src="/js/comun.js" defer></script>
+  <script src="/js/estadisticas.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="index.html">
+        <img class="marca-icono" src="img/marca.svg" alt="" width="34" height="34">
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="estadisticas.html" aria-current="page">Estadísticas</a></li>
+          <li><a href="admin/participantes.html">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <div><h1 style="margin-bottom:.2rem">Estadísticas y reputación</h1><p>Últimos 30 días · Todos los servidores</p></div>
+        <div class="filtros" style="margin:0">
+          <div class="campo" style="min-width:150px"><label for="periodo">Periodo</label>
+            <select id="periodo"><option value="30">Últimos 30 días</option><option value="7">Últimos 7 días</option><option value="90">Últimos 90 días</option></select></div>
+        </div>
+      </div>
+
+      <section class="seccion rejilla rejilla-4" aria-label="Indicadores principales">
+        <div class="tarjeta kpi"><div class="nombre-kpi">Recorridos realizados</div><div class="valor">—</div></div>
+        <div class="tarjeta kpi"><div class="nombre-kpi">Participantes únicos</div><div class="valor">—</div></div>
+        <div class="tarjeta kpi"><div class="nombre-kpi">Satisfacción promedio</div><div class="valor">—</div></div>
+        <div class="tarjeta kpi"><div class="nombre-kpi">Latencia promedio</div><div class="valor">—</div></div>
+      </section>
+
+      <section class="seccion rejilla rejilla-2">
+        <div class="tarjeta">
+          <h2>Reputación de guías</h2>
+          <p class="meta">Calificación promedio otorgada por los participantes (escala 1–5).</p>
+          <ul class="barras"></ul>
+        </div>
+        <div class="tarjeta">
+          <h2>Tu reputación como guía</h2>
+          <div class="reputacion"><div class="dona" role="img"></div><div><p id="reputacion"></p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion rejilla rejilla-2">
+        <div class="tarjeta">
+          <h2>Visitas por zona</h2>
+          <p class="meta">Llegadas de recorridos a cada espacio.</p>
+          <div class="columnas"></div>
+          <div class="ejes"></div>
+        </div>
+        <div class="tarjeta">
+          <h2>Carga por servidor</h2>
+          <p class="meta">Conexiones activas en relación con la capacidad del nodo.</p>
+          <ul class="barras"></ul>
+          
+        </div>
+      </section>
+
+      <section class="seccion">
+        <div class="tabla-envoltura">
+          <table>
+            <caption>Últimos recorridos finalizados</caption>
+            <thead><tr><th scope="col">Recorrido</th><th scope="col">Guía</th><th scope="col">Participantes</th><th scope="col">Duración</th><th scope="col">Calificación</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="index.html#accesibilidad">Accesibilidad</a> · <a href="index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

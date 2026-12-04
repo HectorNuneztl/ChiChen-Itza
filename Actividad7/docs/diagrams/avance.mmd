@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant G as Navegador del guía
+  participant N as Express y Socket.IO
+  participant M as MySQL
+  participant P as Navegador visitante
+  G->>N: POST /recorridos/id/acciones (MOVER, zona)
+  N->>M: Bloqueo del reloj, autorización y operación
+  alt transición válida
+    N->>M: Guardar posiciones, índice, acción y revisión
+    M-->>N: COMMIT
+    N-->>G: HTTP 201 e invalidación
+    N-->>P: recorrido:cambio (id, revisión)
+    P->>N: GET /recorridos/id
+    N->>M: Leer instantánea
+    N-->>P: Estado autorizado para actualizar el visor
+  else transición inválida
+    N->>M: ROLLBACK
+    N-->>G: HTTP 403, 409 o 422
+  end

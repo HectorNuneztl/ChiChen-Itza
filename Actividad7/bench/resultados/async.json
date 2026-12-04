@@ -1,0 +1,54 @@
+{
+  "fecha": "2026-12-01T00:49:14.358Z",
+  "node": "v24.12.0",
+  "plataforma": "darwin-arm64",
+  "eventLoop": [
+    {
+      "modo": "sync",
+      "clientes": 8,
+      "duracionMs": 3000,
+      "ping": {
+        "mediana": 213.187,
+        "p95": 563.228,
+        "promedio": 235.299,
+        "n": 13
+      },
+      "loginsPorSegundo": 38.3
+    },
+    {
+      "modo": "async",
+      "clientes": 8,
+      "duracionMs": 3000,
+      "ping": {
+        "mediana": 0.048,
+        "p95": 0.165,
+        "promedio": 0.081,
+        "n": 36834
+      },
+      "loginsPorSegundo": 116.7
+    }
+  ],
+  "consultas": [
+    {
+      "variante": "serie (1 conexión)",
+      "mediana": 4.612,
+      "p95": 5.373,
+      "promedio": 4.8,
+      "n": 150
+    },
+    {
+      "variante": "Promise.all (1 conexión)",
+      "mediana": 4.087,
+      "p95": 4.761,
+      "promedio": 4.192,
+      "n": 150
+    },
+    {
+      "variante": "Promise.all (pool de 8)",
+      "mediana": 3.198,
+      "p95": 5.076,
+      "promedio": 3.443,
+      "n": 150
+    }
+  ]
+}

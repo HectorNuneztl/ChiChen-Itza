@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Registro y configuración de avatar para un recorrido virtual.">
+  <title>Unirse a un recorrido · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="/css/actividad7.css">
+  <script src="/vendor/jquery.js" defer></script>
+  <script src="/js/comun.js" defer></script>
+  <script src="/js/registro.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="index.html">
+        <img class="marca-icono" src="img/marca.svg" alt="" width="34" height="34">
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="unirse.html" aria-current="page">Unirse a un recorrido</a></li>
+          <li><a href="recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="estadisticas.html">Estadísticas</a></li>
+          <li><a href="admin/participantes.html">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor" style="max-width:860px">
+      <h1>Unirse a un recorrido</h1>
+      <p style="color:var(--texto-suave)">Completa tus datos y configura tu avatar. Los campos con <span class="requerido">*</span> son obligatorios.</p>
+
+      <form class="formulario tarjeta" id="reserva" hidden><div class="campos"><div class="campo"><label for="elegir-recorrido">Recorrido</label><select id="elegir-recorrido" required></select></div></div><div class="acciones-form"><button class="btn btn-primario" type="submit">Reservar lugar</button></div></form>
+      <form class="formulario tarjeta" id="registro" action="#" method="post">
+        <fieldset>
+          <legend>1. Tus datos</legend>
+          <div class="campos">
+            <div class="campo">
+              <label for="nombre">Nombre <span class="requerido">*</span></label>
+              <input id="nombre" name="nombre" type="text" required placeholder="Ej. Ana López" autocomplete="name">
+            </div>
+            <div class="campo">
+              <label for="correo">Correo electrónico <span class="requerido">*</span></label>
+              <input id="correo" name="correo" type="email" required placeholder="ana@correo.com" autocomplete="email">
+            </div>
+            <div class="campo">
+              <label for="password">Contraseña <span class="requerido">*</span></label>
+              <input id="password" name="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password">
+            </div>
+            <div class="campo">
+              <label for="pais">País / región <span class="requerido">*</span></label>
+              <select id="pais" name="pais" required>
+                <option value="">Selecciona…</option>
+                <option selected>México</option><option>Estados Unidos</option><option>España</option>
+                <option>Argentina</option><option>Japón</option><option>Otro</option>
+              </select>
+              <span class="ayuda">Se usa para asignarte el servidor más cercano.</span>
+            </div>
+            <div class="campo">
+              <label for="idioma">Idioma del recorrido</label>
+              <select id="idioma" name="idioma"><option>Español</option><option>English</option><option>Maya yucateco (subtítulos)</option></select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Tu avatar</legend>
+          <div class="campos">
+            <div class="campo">
+              <label for="alias">Alias visible <span class="requerido">*</span></label>
+              <input id="alias" name="alias" type="text" required maxlength="20" placeholder="Ej. Jaguar_Ana">
+              <span class="ayuda">Máximo 20 caracteres. Es lo que verán los demás.</span>
+            </div>
+            <div class="campo">
+              <label for="color">Color del avatar</label>
+              <select id="color" name="color"><option>Verde selva</option><option>Ocre</option><option>Jade</option><option>Rojo</option></select>
+            </div>
+            <div class="campo campo-completo">
+              <span style="font-weight:600;font-size:.9rem">Rol <span class="requerido">*</span></span>
+              <div class="opciones-radio" role="radiogroup" aria-label="Rol del avatar">
+                <div class="opcion-radio"><input type="radio" id="r-vis" name="rol" value="visitante" checked><label for="r-vis"><span class="avatar av-1">VI</span>Visitante</label></div>
+                <div class="opcion-radio"><input type="radio" id="r-est" name="rol" value="estudiante"><label for="r-est"><span class="avatar av-3">ES</span>Estudiante</label></div>
+                <div class="opcion-radio"><input type="radio" id="r-inv" name="rol" value="investigador" disabled><label for="r-inv"><span class="avatar av-6">IN</span>Investigador</label></div>
+              </div>
+              <span class="ayuda">El rol de investigador requiere validación y habilita zonas restringidas.</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Recorrido</legend>
+          <div class="campos">
+            <div class="campo">
+              <label for="recorrido">Recorrido <span class="requerido">*</span></label>
+              <select id="recorrido" name="recorrido" required></select>
+            </div>
+            <div class="campo">
+              <label for="modalidad">Modalidad</label>
+              <select id="modalidad" name="modalidad" disabled><option>En grupo (con guía)</option><option>Individual (audioguía)</option></select>
+            </div>
+            <div class="campo campo-completo">
+              <label class="check"><input type="checkbox" name="subtitulos" checked> Activar subtítulos de la narración</label>
+              <label class="check"><input type="checkbox" name="terminos" required> Acepto el reglamento de conducta y el aviso de privacidad <span class="requerido">*</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="acciones-form">
+          <a class="btn btn-secundario" href="index.html">Cancelar</a>
+          <button class="btn btn-primario" type="submit">Entrar al recorrido</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="index.html#accesibilidad">Accesibilidad</a> · <a href="index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

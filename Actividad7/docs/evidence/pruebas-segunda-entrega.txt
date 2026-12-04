@@ -1,0 +1,60 @@
+Segunda entrega · 2026-12-01T01:02Z · macOS arm64, Node v24.12.0, MySQL 8.4.13, Neo4j 5.26.34
+== npm test
+✔ tick suma uno y recibir aplica max(local, remoto) + 1 (0.521958ms)
+✔ si a -> b entonces L(a) < L(b) aunque los relojes empiecen distinto (0.092667ms)
+✔ el orden total desempata por nodo cuando el reloj es igual (6.808958ms)
+✔ cada nodo ajusta su reloj al recibir una réplica de otro nodo (19.857625ms)
+✔ Usuario es abstracta e implementa perfiles privados con correo normalizado (0.695208ms)
+✔ valida claves, nulos, correo y atributos del avatar (0.21375ms)
+✔ cada participante controla un avatar con propietario único (25.534584ms)
+✔ GuiaTurista hereda la región y protege su colección de especialidades (0.651625ms)
+✔ permisos, acceso y ocupación se verifican al mover un avatar (0.211417ms)
+✔ el recorrido exige itinerario ordenado, guía y cupo compatible (1.110792ms)
+✔ la inscripción es única y respeta el cupo y el estado (0.672708ms)
+✔ las transiciones avanzan en orden y preservan el historial (0.320583ms)
+✔ calificaciones y chat cumplen escala, identidad y longitud (0.354292ms)
+✔ los nodos componen sesiones, comprueban capacidad y deduplican acciones (0.727791ms)
+✔ la réplica distingue acciones con el mismo reloj emitidas por nodos distintos (0.265958ms)
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+== npm run test:integracion (con Neo4j)
+✔ autenticación HTTP, permisos, sesión y origen de las mutaciones (253.936292ms)
+✔ alta pública atómica, rol seguro, correo único y secreto cifrado por derivación (128.061041ms)
+✔ ABMC de zona y restricciones referenciales de MySQL (24.740833ms)
+✔ alta, cambio, baja de región y nodos, y límite del último nodo (22.148458ms)
+✔ avatares: actualización autorizada, dueño inmutable y reposición 1:1 (152.868166ms)
+✔ la reserva concurrente se conserva una sola vez y aplica límites de cupo (51.926209ms)
+✔ dos clientes por sala, acción válida y aislamiento de un tercero (265.691792ms)
+✔ otra instancia de Node obtiene recorrido, mensajes y calificación de MySQL (14.688042ms)
+✔ recomendaciones: Neo4j y MySQL regresan lo mismo (533.029791ms)
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+== npm run test:integracion (sin Neo4j: NEO4J_URI vacío)
+✔ autenticación HTTP, permisos, sesión y origen de las mutaciones (232.363333ms)
+✔ alta pública atómica, rol seguro, correo único y secreto cifrado por derivación (135.249583ms)
+✔ ABMC de zona y restricciones referenciales de MySQL (21.875167ms)
+✔ alta, cambio, baja de región y nodos, y límite del último nodo (24.191667ms)
+✔ avatares: actualización autorizada, dueño inmutable y reposición 1:1 (171.893583ms)
+✔ la reserva concurrente se conserva una sola vez y aplica límites de cupo (61.598625ms)
+✔ dos clientes por sala, acción válida y aislamiento de un tercero (246.542667ms)
+✔ otra instancia de Node obtiene recorrido, mensajes y calificación de MySQL (13.227458ms)
+✔ recomendaciones: Neo4j y MySQL regresan lo mismo (4.309541ms)
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+== npm run test:navegador (dist/ de Webpack)
+✔ catálogo dinámico, navegación y rejilla móvil (1521.425042ms)
+✔ administración real de zona por AJAX y consulta de las otras pantallas (1410.673709ms)
+✔ dos navegadores registran, sincronizan mapa y chat, y guardan una calificación (1157.114209ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+== npm run test:navegador (FRONT=public)
+✔ catálogo dinámico, navegación y rejilla móvil (439.797083ms)
+✔ administración real de zona por AJAX y consulta de las otras pantallas (1499.090958ms)
+✔ dos navegadores registran, sincronizan mapa y chat, y guardan una calificación (994.223083ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0

@@ -1,0 +1,8 @@
+flowchart LR
+  A["Presentación<br/>HTML, CSS, jQuery y mapa SVG"]
+  B["Lógica e integración<br/>Express, modelo JS y Socket.IO"]
+  C[("Persistencia<br/>MySQL 8.4 / InnoDB")]
+  A -->|"HTTP JSON (AJAX)"| B
+  B -->|"Respuesta e invalidación por sala"| A
+  B -->|"Consultas parametrizadas y transacciones"| C
+  C -->|"Datos, integridad y commit"| B

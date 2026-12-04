@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Recorridos virtuales del sitio arqueológico de Chichén Itzá.">
+  <title>Inicio · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="/css/actividad7.css">
+  <script src="/vendor/jquery.js" defer></script>
+  <script src="/js/comun.js" defer></script>
+  <script src="/js/catalogo.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="index.html">
+        <img class="marca-icono" src="img/marca.svg" alt="" width="34" height="34">
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="index.html" aria-current="page">Inicio</a></li>
+          <li><a href="unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="estadisticas.html">Estadísticas</a></li>
+          <li><a href="admin/participantes.html">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="heroe" aria-labelledby="titulo-heroe">
+    <div class="contenedor">
+      <div style="padding-bottom:3rem">
+        <span class="etiqueta etiqueta-guia">Patrimonio Mundial · Yucatán, México</span>
+        <h1 id="titulo-heroe" style="margin-top:.75rem">Recorre Chichén Itzá desde cualquier lugar del mundo</h1>
+        <p class="lead">Visitas virtuales individuales o en grupo, guiadas por especialistas, con tu propio avatar y una conexión estable gracias a servidores en varias regiones.</p>
+        <div class="grupo-botones">
+          <a class="btn btn-primario" href="unirse.html">Unirme a un recorrido</a>
+          <a class="btn btn-secundario" href="#recorridos">Ver recorridos</a>
+        </div>
+      </div>
+      <img class="heroe-ilustracion" src="img/piramide.svg" alt="Ilustración de una pirámide escalonada maya al atardecer" width="520" height="300">
+    </div>
+  </section>
+
+  <main id="contenido">
+    <div class="contenedor">
+      <section class="seccion" id="recorridos" aria-labelledby="t-recorridos">
+        <div class="seccion-titulo">
+          <h2 id="t-recorridos">Próximos recorridos</h2>
+          <p>Horarios en tu zona horaria</p>
+        </div>
+        <div class="rejilla rejilla-3"></div>
+      </section>
+
+      <section class="seccion rejilla rejilla-2" aria-labelledby="t-como">
+        <div class="tarjeta">
+          <h2 id="t-como">¿Cómo funciona?</h2>
+          <ol class="pasos">
+            <li><strong>Elige un recorrido</strong> individual o grupal, en el idioma que prefieras.</li>
+            <li><strong>Crea tu avatar</strong> y selecciona tu rol: visitante, estudiante o investigador.</li>
+            <li><strong>Conéctate</strong>: te asignamos el servidor más cercano a tu región.</li>
+            <li><strong>Sigue a tu guía</strong> por las zonas habilitadas para tu rol y califica la experiencia.</li>
+          </ol>
+        </div>
+        <div class="tarjeta">
+          <h2>Roles disponibles</h2>
+          <div class="tabla-envoltura" style="border:0">
+            <table>
+              <caption class="solo-lector">Roles de los avatares y zonas a las que pueden entrar</caption>
+              <thead><tr><th scope="col">Rol</th><th scope="col">Puede…</th><th scope="col">Zonas</th></tr></thead>
+              <tbody>
+                <tr><td><span class="etiqueta etiqueta-visitante">Visitante</span></td><td>Seguir al guía, chatear, calificar</td><td>Públicas</td></tr>
+                <tr><td><span class="etiqueta etiqueta-arqueo">Investigador</span></td><td>Además, entrar a zonas restringidas</td><td>Públicas + restringidas</td></tr>
+                <tr><td><span class="etiqueta etiqueta-guia">Guía de turista</span></td><td>Mover al grupo, abrir zonas, moderar</td><td>Públicas + restringidas</td></tr>
+                <tr><td><span class="etiqueta etiqueta-admin">Administrador</span></td><td>Gestionar usuarios, zonas y servidores</td><td>Todas</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion rejilla rejilla-2">
+        <div class="tarjeta" id="accesibilidad">
+          <h2>Accesibilidad</h2>
+          <p>El sitio se navega por completo con teclado, usa contraste AA, textos alternativos y subtítulos en la narración del guía.</p>
+        </div>
+        <div class="tarjeta" id="privacidad">
+          <h2>Privacidad</h2>
+          <p>Solo pedimos los datos necesarios para el recorrido. Tu avatar puede usar un alias y puedes borrar tu cuenta en cualquier momento.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="index.html#accesibilidad">Accesibilidad</a> · <a href="index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

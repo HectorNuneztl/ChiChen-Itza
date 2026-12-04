@@ -1,0 +1,45 @@
+{
+  "name": "actividad-7-chichen-itza",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "db:init": "node --env-file-if-exists=.env scripts/db-init.js",
+    "test": "node --test tests/modelos.test.js tests/lamport.test.js",
+    "test:integracion": "node --env-file-if-exists=.env --test tests/integracion.test.js",
+    "test:navegador": "node --env-file-if-exists=.env --test tests/navegador.test.js",
+    "build": "webpack --mode production",
+    "build:dev": "webpack --mode development",
+    "start:public": "FRONT=public node --env-file-if-exists=.env src/server.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^5.1.0",
+    "jquery": "^3.7.1",
+    "mysql2": "^3.14.3",
+    "neo4j-driver": "^5.28.3",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "css-loader": "^7.1.5",
+    "css-minimizer-webpack-plugin": "^7.0.4",
+    "html-loader": "^5.1.0",
+    "html-webpack-plugin": "^5.6.8",
+    "image-minimizer-webpack-plugin": "^4.1.4",
+    "mini-css-extract-plugin": "^2.10.2",
+    "playwright": "^1.56.1",
+    "socket.io-client": "^4.8.1",
+    "svgo": "^3.3.5",
+    "terser-webpack-plugin": "^5.6.1",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^6.0.1",
+    "ws": "^8.23.1"
+  },
+  "overrides": {
+    "serialize-javascript": "^7.1.3"
+  }
+}

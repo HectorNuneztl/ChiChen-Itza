@@ -1,0 +1,293 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Paquetes ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{mathptmx}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xurl}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{titlesec}
+\usepackage[section,above]{placeins}
+\usepackage{tikz}
+\usepackage{rotating}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\graphicspath{{figuras/}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\captionsetup{font=small, labelfont=bf}
+\setlist{itemsep=2pt, topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}[\vspace{-4pt}\rule{\linewidth}{0.4pt}]
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\newcommand{\cod}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+% =====================================================
+% PORTADA
+% =====================================================
+\begin{titlepage}
+\centering
+\vspace*{1cm}
+{\Large\bfseries UNIVERSIDAD DE LAS AMÉRICAS PUEBLA\par}
+\vspace{6pt}
+{Escuela de Ingeniería\\Departamento de Computación, Electrónica y Mecatrónica\par}
+\vspace{1.6cm}
+{\large\bfseries LIS-4052 Sistemas Distribuidos\par}
+\vspace{6pt}
+{\large Actividad 7 -- Implementación del sistema\par}
+\vspace{0.8cm}
+{\LARGE\bfseries Chichén Itzá: Recorridos Virtuales\par}
+\vspace{8pt}
+{\itshape Reporte técnico\par}
+\vspace{1.5cm}
+\begin{tabular}{|l|c|}
+\hline
+\rowcolor{gray!15}\textbf{Integrantes} & \textbf{ID} \\ \hline
+Axel Iván Arroyo Lara & 181763 \\ \hline
+Emilio Iván Jiménez López & 179543 \\ \hline
+Héctor Jesús Núñez Tecpanecatl & 181444 \\ \hline
+Emiliano Saucedo Tavitas & 178574 \\ \hline
+Noel Rincón Anaya & 181233 \\ \hline
+\end{tabular}
+\vspace{1.5cm}
+
+{\large Profesor: Dr. José Luis Zechinelli Martini\par}
+\vfill
+{Periodo Otoño 2026\\San Andrés Cholula, Puebla, noviembre de 2026\par}
+\end{titlepage}
+
+% =====================================================
+\section{Identificación de objetivos y estándares}
+{\small Las secciones 1 a 7 conservan el informe de diseño de la Actividad 6. En la sección~\ref{sec:implementacion} se documenta su implementación y se presentan los resultados de ejecución, y en la sección~\ref{sec:mejoras} las mejoras de la segunda entrega (Lamport, sincronismo, Socket.IO, Neo4j y Webpack) con sus mediciones; la subsección~\ref{sec:cambios} explica en qué puntos la implementación se aparta del diseño distribuido descrito aquí y por qué. Las referencias de todo el reporte están al final (sección~\ref{sec:referencias}).}
+
+\textbf{Objetivo general.} Diseñar e implementar la capa de presentación (HTML y CSS) de un sistema que permita gestionar recorridos virtuales, individuales o en grupo, del sitio arqueológico de Chichén Itzá, en el que cada participante se representa con un avatar cuyo rol determina qué puede hacer y a qué espacios puede entrar, y que opera sobre servidores distribuidos geográficamente.
+
+\textbf{Objetivos específicos.}
+\begin{enumerate}
+  \item \textbf{O1 -- Modelo de dominio:} representar en un diagrama de clases UML las entidades Participante, Guía de Turista, Avatar, Rol, Zona (del sitio y geográfica), Recorrido y los elementos distribuidos (Servidor, Sesión, Acción).
+  \item \textbf{O2 -- Gestión de información:} definir formularios de alta, baja, modificación y consulta (ABMC) para participantes, avatares/roles, zonas, recorridos y servidores.
+  \item \textbf{O3 -- Interacción del usuario:} diseñar las páginas para unirse a un recorrido, seguirlo en vivo y consultar estadísticas y reputación.
+  \item \textbf{O4 -- Implementación:} construir las páginas en HTML5 y CSS3 con una hoja de estilos común, márgenes, \emph{padding}, colores y alineación consistentes.
+\end{enumerate}
+
+\textbf{Estándares y restricciones considerados.}
+
+\begin{table}[H]
+\centering\small
+\caption{Estándares y restricciones de diseño.}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm}Y}
+\toprule
+\textbf{Estándar / restricción} & \textbf{Cómo se aplica} \\ \midrule
+HTML5 (WHATWG) y CSS3 (W3C) & Marcado semántico (\cod{header}, \cod{nav}, \cod{main}, \cod{section}, \cod{aside}, \cod{footer}), validación nativa de formularios (\cod{required}, \cod{type="email"}, \cod{min/max}, \cod{maxlength}), Grid y Flexbox para el maquetado. \\
+WCAG 2.1 nivel AA & Contraste mínimo 4.5:1, foco visible, enlace ``Saltar al contenido'', \cod{label} asociado a cada campo, textos alternativos en SVG, \cod{aria-label} en gráficos y \cod{lang="es"}. \\
+Diseño adaptable & Puntos de corte en 960 px y 620 px; el sistema debe funcionar en laptop, tableta y celular, porque los participantes se conectan desde distintos países y dispositivos. \\
+UML 2.5 (OMG) & Notación de clases, visibilidad, multiplicidades, herencia, agregación y composición. \\
+Restricción de la práctica & Solo HTML y CSS: sin JavaScript ni servidor. Las interacciones (diálogo de baja, pestañas) se resuelven con anclas y la pseudoclase \cod{:target}. \\
+Contexto cultural & Chichén Itzá es Patrimonio Mundial (UNESCO) y lo administra el INAH; la interfaz debe ser respetuosa con el sitio y los guías deben estar certificados. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================
+\section{Análisis de problemas y alternativas}
+
+El reto principal no es dibujar páginas, sino que las páginas reflejen un sistema distribuido: hay participantes en varias regiones conectados a servidores distintos que deben ver el mismo estado del recorrido. Se identificaron los siguientes problemas y se compararon alternativas (Tabla~\ref{tab:alternativas}).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Problemas, alternativas y decisiones de diseño.}\label{tab:alternativas}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.2cm}Y}
+\toprule
+\textbf{Problema} & \textbf{Alternativas} & \textbf{Decisión y justificación} \\ \midrule
+Distinguir guías de participantes & (a) Una clase con atributo \emph{esGuia}; (b) herencia \emph{GuiaTurista $\rightarrow$ Participante}; (c) solo un rol. & (b) más rol. El guía tiene datos propios (certificación, idiomas, tamaño de grupo) y métodos propios (mover al grupo, abrir zonas), pero también es participante; el rol se queda en el avatar para controlar permisos. \\
+Control de acceso a espacios & (a) Lista de zonas por usuario; (b) nivel de acceso por zona + nivel máximo por rol. & (b). Escala mejor: al agregar una zona solo se le asigna su nivel (pública, restringida o cerrada) sin tocar a cada usuario. \\
+Significado de ``Zona geográfica'' & (a) Solo espacios del sitio; (b) solo regiones de servidores. & Se modelan las dos: \emph{ZonaArqueologica} (lo que se recorre) y \emph{ZonaGeografica} (región del participante y de los servidores). \\
+Conexión, desconexión y estado & (a) Servidor central; (b) servidores regionales que replican acciones. & (b). Cada participante se conecta al servidor de su región (menor latencia); las acciones llevan reloj de Lamport y se replican entre nodos. La interfaz muestra servidor, latencia y estado ``reconectando''. \\
+Interacción sin JavaScript & (a) Una página por operación ABMC; (b) una página por entidad con formulario, tabla y diálogo con \cod{:target}. & (b). Menos páginas, el usuario ve listado y formulario juntos, y la baja pide confirmación. \\
+Gráficos de reputación & (a) Imágenes estáticas; (b) librería JS; (c) CSS puro. & (c). Barras con variables CSS (\cod{--v}), columnas y una ``dona'' con \cod{conic-gradient}: ligeros, escalables y accesibles con \cod{aria-label}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================
+\section{Desarrollo de soluciones}
+
+\subsection{Metodología}
+Se siguió un proceso iterativo en cuatro pasos: (1) análisis del enunciado y obtención de requisitos (actores, roles, entidades, operaciones); (2) modelado del dominio con UML; (3) diseño de la navegación y de los formularios derivados del modelo (cada clase con estado persistente tiene su pantalla ABMC); y (4) implementación en HTML/CSS con una hoja de estilos única basada en variables (paleta, radios, sombras, tipografía), y se revisó cada página con capturas en escritorio y en celular.
+
+\subsection{Diagrama de clases UML}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{uml.png}
+\caption{Diagrama de clases del sistema de recorridos virtuales.}
+\label{fig:uml}
+\end{figure}
+
+\textbf{Justificación del diseño.} \emph{Usuario} es abstracta y concentra los datos de cuenta; de ella heredan \emph{Participante} y \emph{Administrador}, y \emph{GuiaTurista} especializa a Participante. Cada participante controla exactamente un \emph{Avatar}, que tiene un \emph{Rol}; el rol agrupa \emph{Permisos} y define un nivel de acceso máximo, de modo que \cod{Avatar.puedeAcceder(z)} compara ese nivel con el \cod{nivelAcceso} de la \emph{ZonaArqueologica}. Un \emph{Recorrido} agrega un itinerario ordenado de zonas, lo dirige cero o un guía (cero en modalidad individual) y tiene participantes inscritos; al final, los participantes emiten \emph{Calificaciones} que forman la reputación del guía. Además, cada \emph{GuiaTurista} está \emph{especializado en} una o más zonas arqueológicas (un guía conoce una o más zonas y una zona puede tener varios guías), lo que permite asignar a cada zona los guías que conocen su historia.
+
+La parte distribuida (en azul) modela lo que pide el enunciado: \emph{ZonaGeografica} agrupa uno o más \emph{Servidores}; un servidor crea \emph{Sesiones} (composición: si el nodo cae, sus sesiones dejan de existir y el participante debe reconectarse a otro), y cada sesión registra \emph{Acciones} (mover, chatear, gestos) con marca de tiempo y reloj de Lamport para que todos los nodos apliquen los eventos en el mismo orden. La autoasociación ``replica con'' representa la sincronización entre servidores.
+
+\subsection{Diseño de formularios (ABMC)}
+Cada entidad administrable tiene una página con tres zonas: formulario de alta/modificación (el mismo formulario sirve para ambas; en modificación llega con los datos cargados y el ID en solo lectura), consulta con filtros y tabla de resultados, y un diálogo de baja con motivo y confirmación.
+
+\begin{table}[H]
+\centering\small
+\caption{Formularios del sistema.}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{7.2cm}Y}
+\toprule
+\textbf{Formulario} & \textbf{Campos principales} & \textbf{Validaciones / reglas} \\ \midrule
+Participantes y guías & ID, nombre, correo, país, zona geográfica, estado de cuenta, rol; si es guía: certificación, idiomas, tamaño máximo de grupo. & Nombre y correo obligatorios, \cod{type="email"}; grupo entre 1 y 40; consulta por texto, rol y zona. \\
+Avatares y roles & ID, participante dueño, alias, modelo 3D, rol, zona inicial; permisos del rol (solo lectura) y matriz rol--permiso. & Alias obligatorio, máx. 20 caracteres; los permisos se heredan del rol. \\
+Zonas & Clave, nombre, descripción, nivel de acceso, capacidad, coordenadas, escena 3D; región y huso horario. & Nombre y nivel obligatorios; capacidad $\geq 1$; URL válida. \\
+Recorridos & Nombre, tipo, guía, idioma, fecha, hora, duración, cupo e itinerario (selección múltiple ordenada). & Fecha y hora obligatorias; duración 15--180 min; cupo 1--40. \\
+Servidores & Nombre del nodo, host, zona geográfica, capacidad, nodo de respaldo, estado. & Nodo, host y región obligatorios; aviso si la CPU pasa de 80\,\%. \\
+Unirse (público) & Nombre, correo, país, idioma, alias, color, rol, recorrido, modalidad, subtítulos y aceptación del reglamento. & Campos con * obligatorios; el país asigna servidor; el rol investigador requiere validación. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Diseño de páginas e interfaces}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{mapa.png}
+\caption{Mapa de navegación del sitio (9 páginas HTML + 1 hoja CSS).}
+\label{fig:mapa}
+\end{figure}
+
+Todas las páginas comparten encabezado con navegación (la página actual se marca con \cod{aria-current} y color ocre) y pie. La paleta se tomó de la piedra caliza, la selva y la tierra de Yucatán: café oscuro para el encabezado, verde selva para acciones principales, ocre para resaltar al guía y rojo solo para acciones destructivas. Los roles se distinguen con etiquetas de color \textbf{y} texto, para no depender solo del color. El visor del recorrido es un plano esquemático en SVG con las zonas, la ruta recorrida, los avatares (con iniciales) y un patrón rayado con candado para las zonas que el rol del usuario no puede visitar. La barra superior del visor muestra el servidor, la latencia, la zona y el tiempo.
+
+\textbf{Usabilidad y accesibilidad.} Se aplicaron las heurísticas de Nielsen: visibilidad del estado del sistema (latencia, ``reconectando'', itinerario con estados hecho/actual/bloqueado), prevención de errores (validación HTML5 y confirmación de bajas), consistencia (mismos componentes en todas las páginas) y reconocimiento antes que recuerdo (permisos visibles al elegir rol). En accesibilidad: foco visible de 3 px, navegación completa por teclado, chat con \cod{aria-live}, tablas con \cod{scope} y \cod{caption}, respeto a la preferencia de movimiento reducido y diseño adaptable a celulares desde 360 px de ancho.
+
+% =====================================================
+\section{Evaluación de soluciones}
+
+\begin{table}[H]
+\centering\small
+\caption{Evaluación de la solución frente a los requisitos.}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.6cm}Y>{\raggedright\arraybackslash}p{2.1cm}}
+\toprule
+\textbf{Requisito} & \textbf{Cómo se cumple} & \textbf{Grado} \\ \midrule
+Recorridos individuales o en grupo & Atributo \cod{tipo} en Recorrido, selector de modalidad en \emph{unirse.html} y en el formulario de recorridos; guía 0..1. & Cumple \\
+Avatar con rol que limita funciones y espacios & Avatar--Rol--Permiso en UML; matriz de permisos; zonas bloqueadas en el visor e itinerario. & Cumple \\
+Algunos avatares actúan como guías & Herencia GuiaTurista; etiqueta ``Guía'' y mensajes destacados en el chat; reputación del guía. & Cumple \\
+Servidores distribuidos geográficamente & ZonaGeografica--Servidor; página de servidores con carga, latencia y redirección; cada participante muestra su nodo. & Cumple (diseño) \\
+Conexión, desconexión y estado de avatares & Clases Sesion (heartbeat, reconectar) y EstadoConexion; estados ``En línea / Reconectando''; diálogo para salir. & Cumple (diseño) \\
+Formularios ABMC & 5 páginas de administración con alta, modificación, consulta y baja. & Cumple \\
+Gráficos de reputación y estadísticas & \emph{estadisticas.html}: KPIs, barras de reputación, dona, columnas por zona y carga por servidor en CSS. & Cumple \\
+HTML y CSS con buen estilo & Una hoja de estilos con variables, Grid/Flexbox, márgenes y \emph{padding} uniformes, adaptable. & Cumple \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La limitación principal es que, al ser una práctica de diseño, los datos son de ejemplo: los formularios no persisten información y el visor no se actualiza en tiempo real. Eso corresponde a la siguiente etapa (servicios y comunicación entre servidores), pero la estructura de las páginas ya está pensada para recibir esos datos sin cambiar el diseño.
+
+% =====================================================
+\section{Consideraciones de sostenibilidad}
+
+\begin{itemize}
+  \item \textbf{ODS 11.4 -- Proteger el patrimonio cultural.} Los recorridos virtuales permiten conocer Chichén Itzá sin aumentar el desgaste físico del sitio; las zonas frágiles (Cenote Sagrado, El Caracol) se marcan como restringidas o cerradas en el modelo, y el administrador puede cerrarlas por mantenimiento.
+  \item \textbf{ODS 4 -- Educación de calidad.} Hay roles de estudiante e investigador, y los guías certificados explican historia y astronomía maya. El sitio ofrece subtítulos y español, inglés y maya yucateco, lo que también revaloriza la lengua local.
+  \item \textbf{ODS 10 -- Reducción de desigualdades.} Personas con discapacidad motriz o sin recursos para viajar pueden hacer el recorrido; por eso se priorizó WCAG 2.1 AA y el diseño adaptable a celulares de gama baja.
+  \item \textbf{ODS 8 -- Trabajo decente y crecimiento económico.} Los guías locales (atributo \emph{certificacion}) obtienen una nueva fuente de ingreso que no depende de la temporada turística; la reputación pública premia la calidad de su trabajo.
+  \item \textbf{ODS 13 -- Acción por el clima.} Una visita virtual evita vuelos y traslados. En el software se reduce el consumo: sin imágenes pesadas (ilustraciones SVG y gráficos CSS), sin librerías JavaScript, y servidores regionales que acortan la distancia de la red y redirigen carga en lugar de sobredimensionar todos los nodos.
+\end{itemize}
+
+\textbf{Salud, seguridad y bienestar.} El formulario de registro pide solo datos necesarios y permite alias (privacidad); hay reglamento de conducta, moderación del chat por el guía y suspensión de cuentas desde administración. La opción de movimiento reducido evita mareos en usuarios sensibles.
+
+% =====================================================
+\section{Resultados y ejemplos de uso}
+
+Se obtuvieron 9 páginas HTML y una hoja de estilos. A continuación se muestran las interacciones clave.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\linewidth]{inicio.png}
+\caption{Página de inicio: catálogo de recorridos con cupo e idioma, pasos y tabla de roles.}
+\end{figure}
+
+\textbf{Flujo 1 -- Unirse.} El visitante elige un recorrido, llena sus datos, crea su avatar con alias y escoge rol con tarjetas seleccionables; si deja un campo obligatorio vacío o el correo es inválido, el navegador no envía el formulario. Al enviar entra a la vista en vivo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{recorrido.png}
+\caption{Recorrido en vivo: servidor y latencia, mapa con avatares, zonas bloqueadas para el rol, lista de participantes con su nodo, itinerario y chat.}
+\label{fig:recorrido}
+\end{figure}
+
+\textbf{Flujo 2 -- Recorrido en grupo.} En la Figura~\ref{fig:recorrido} el grupo está en El Castillo; cinco participantes de México, España, EE.~UU., Japón y Argentina están conectados a cinco servidores distintos y ven el mismo estado. Tomás aparece ``reconectando'', lo que comunica una desconexión sin sacarlo del grupo. Como visitante, el Cenote Sagrado y El Caracol se ven rayados y con candado; Aiko, con rol investigador, sí podría entrar.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.58\linewidth}\centering
+  \includegraphics[width=\linewidth]{unirse.png}
+  \caption{Formulario para unirse (datos, avatar y rol).}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.36\linewidth}\centering
+  \includegraphics[width=0.75\linewidth]{movil.png}
+  \caption{Vista adaptable en celular (420 px).}
+\end{subfigure}
+\caption{Registro y diseño adaptable.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{estadisticas.png}
+\caption{Estadísticas: KPIs, reputación de guías y del participante, visitas por zona y carga por servidor.}
+\end{figure}
+
+\textbf{Flujo 3 -- Administración.} El administrador consulta participantes filtrando por rol o región, edita uno (el formulario se llena con sus datos) o lo da de baja; la baja abre un diálogo con motivo y advierte que el cambio se replica en todos los servidores.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.33\linewidth}\centering
+  \includegraphics[width=\linewidth]{admin-participantes.png}
+  \caption{ABMC de participantes y guías.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.33\linewidth}\centering
+  \includegraphics[width=\linewidth]{admin-servidores.png}
+  \caption{Servidores: aviso de saturación y redirección.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\linewidth}\centering
+  \includegraphics[width=\linewidth]{baja.png}
+  \caption{Confirmación de baja con \cod{:target}.}
+\end{subfigure}
+\caption{Páginas de administración.}
+\end{figure}
+
+% =====================================================
+\section{Conclusiones}
+
+En general, se cumplieron los cuatro objetivos planteados. Partimos de un diagrama UML que separa con claridad dos partes del sistema: por un lado el dominio turístico (participantes, guías, avatares, roles, zonas y recorridos) y por otro la infraestructura distribuida (zonas geográficas, servidores, sesiones y acciones). Con ese diagrama como base derivamos cinco formularios ABMC y tres páginas de interacción, todas hechas en HTML y CSS con una sola hoja de estilos.
+
+Mediante esta actividad logramos entender que, en un sistema distribuido, la interfaz no debe esconder la distribución. Mostrarle al usuario el servidor al que está conectado, la latencia o un aviso de ``reconectando'' le da confianza justo cuando la red falla. También nos sorprendió lo que se puede hacer hoy solo con CSS: con variables, Grid, \cod{conic-gradient} y \cod{:target} logramos gráficos y diálogos sin escribir una línea de JavaScript.
+
+Hay varias cosas que nos gustaría llevar más lejos. La primera es conectar las páginas a servicios REST y WebSocket por región y replicar las acciones entre servidores con relojes lógicos. Después, generar las estadísticas a partir de datos reales en lugar de datos de ejemplo. Por último, agregar narración en lengua de señas y hacer pruebas de usabilidad con turistas y guías del INAH.
+
+
+\input{implementacion.tex}
+\input{mejoras.tex}
+\input{referencias.tex}
+\end{document}

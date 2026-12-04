@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestión de zonas del sitio y zonas geográficas.">
+  <title>Regiones · Chichén Itzá Recorridos Virtuales</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/estilos.css">
+  <link rel="stylesheet" href="/css/actividad7.css">
+  <script src="/vendor/jquery.js" defer></script>
+  <script src="/js/comun.js" defer></script>
+  <script src="/js/admin.js" defer></script>
+</head>
+<body data-entidad="regiones">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">
+        <img class="marca-icono" src="../img/marca.svg" alt="" width="34" height="34">
+        <span>Chichén Itzá Virtual<small>RECORRIDOS DISTRIBUIDOS</small></span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <ul>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="../unirse.html">Unirse a un recorrido</a></li>
+          <li><a href="../recorrido.html">Recorrido en vivo</a></li>
+          <li><a href="../estadisticas.html">Estadísticas</a></li>
+          <li><a href="../admin/participantes.html" aria-current="page">Administración</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="contenedor admin">
+      <aside class="admin-lateral" aria-label="Menú de administración">
+        <h2>Administración</h2>
+        <ul>
+          <li><a href="participantes.html">Participantes y guías</a></li>
+          <li><a href="avatares.html">Avatares y roles</a></li>
+          <li><a href="regiones.html" aria-current="page">Regiones geográficas</a></li>
+          <li><a href="zonas.html">Zonas</a></li>
+          <li><a href="recorridos.html">Recorridos</a></li>
+          <li><a href="servidores.html">Servidores</a></li>
+        </ul>
+      </aside>
+      <div>
+        <h1>Regiones geográficas</h1>
+        <p>Configura la región y el huso horario de los participantes y nodos.</p>
+        <nav class="pestanas" aria-label="Operaciones">
+          <a href="#formulario" class="activa">Alta / Modificación</a>
+          <a href="#consulta">Consulta</a>
+          <a href="#baja">Baja</a>
+        </nav>
+        <form class="formulario tarjeta seccion" id="formulario" action="#" method="post">
+          <h2>Registrar / editar región</h2>
+          <fieldset><legend>Datos de la región</legend><div class="campos">
+            <div class="campo"><label for="g-id">Clave</label><input id="g-id" maxlength="48" required></div>
+            <div class="campo"><label for="g-nombre">Nombre</label><input id="g-nombre" maxlength="100" required></div>
+            <div class="campo"><label for="g-huso">Huso horario IANA</label><input id="g-huso" placeholder="America/Mexico_City" required></div>
+          </div></fieldset>
+          <fieldset id="g-nodo"><legend>Primer nodo regional</legend><div class="campos">
+            <div class="campo"><label for="g-servidor">Identificador del nodo</label><input id="g-servidor" maxlength="48" required></div>
+            <div class="campo"><label for="g-host">Host y puerto</label><input id="g-host" maxlength="200" required></div>
+            <div class="campo"><label for="g-cap">Capacidad</label><input id="g-cap" type="number" min="1" max="100000" required></div>
+          </div></fieldset>
+          <div class="acciones-form"><button class="btn btn-secundario" type="reset">Limpiar</button><button class="btn btn-primario" type="submit">Guardar región</button></div>
+        </form>
+
+        <section id="consulta" class="seccion">
+          <h2>Consulta de regiones</h2>
+          <div class="tabla-envoltura">
+            <table>
+              <caption class="solo-lector">Consulta de regiones y sus nodos</caption>
+              <thead><tr><th scope="col">Clave</th><th scope="col">Región</th><th scope="col">Huso horario</th><th scope="col">Nodos</th><th scope="col">Acciones</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+    <div class="modal" id="baja" role="dialog" aria-modal="true" aria-labelledby="t-baja">
+      <div class="modal-caja">
+        <h2 id="t-baja">Dar de baja región</h2>
+        <p id="baja-registro"></p>
+        <p id="error-baja" role="status"></p>
+        <div class="campo" style="margin-bottom:1rem"><label for="motivo">Motivo de la baja</label>
+          <select id="motivo"><option>Solicitud del usuario</option><option>Información duplicada</option><option>Incumplimiento del reglamento</option><option>Otro</option></select></div>
+        <div class="acciones-form">
+          <a class="btn btn-secundario" href="#">Cancelar</a>
+          <button class="btn btn-peligro" id="confirmar-baja" type="button">Confirmar baja</button>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>© 2026 Agencia de Turismo Digital · Proyecto académico LIS-4052 Sistemas Distribuidos (UDLAP).</p>
+      <p><a href="../index.html#accesibilidad">Accesibilidad</a> · <a href="../index.html#privacidad">Privacidad</a></p>
+    </div>
+  </footer>
+</body>
+</html>

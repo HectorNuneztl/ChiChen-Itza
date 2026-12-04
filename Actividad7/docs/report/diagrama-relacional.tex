@@ -1,0 +1,37 @@
+% Relaciones del núcleo persistente. El fuente Mermaid contiene el esquema completo.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, entity/.style={draw=black!55,fill=black!5,
+  minimum width=2.15cm,minimum height=6mm,align=center,font=\scriptsize},
+  rel/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  \node[entity] (u) at (0,3.1) {Usuarios};
+  \node[entity] (p) at (3.0,3.1) {Participantes};
+  \node[entity] (a) at (6.1,3.1) {Avatares};
+  \node[entity] (r) at (9.2,3.1) {Roles};
+  \node[entity] (g) at (3.0,1.65) {Guías};
+  \node[entity] (gz) at (6.1,1.65) {Guía-zona};
+  \node[entity] (z) at (9.2,1.65) {Zonas};
+  \node[entity] (v) at (3.0,0.15) {Recorridos};
+  \node[entity] (i) at (6.1,0.15) {Itinerario};
+  \node[entity] (n) at (0,0.15) {Inscripciones};
+  \node[entity] (c) at (0,1.65) {Calificaciones};
+  \draw (u) -- node[rel]{1:0..1} (p);
+  \draw (p) -- node[rel]{1:1} (a);
+  \draw (r) -- node[rel]{1:N} (a);
+  \draw (p) -- node[rel]{1:0..1} (g);
+  \draw (g) -- node[rel]{1:N} (gz);
+  \draw (z) -- node[rel]{1:N} (gz);
+  \draw (g) -- node[rel]{0..1:N} (v);
+  \draw (v) -- node[rel]{1:N} (i);
+  \draw (z) -- node[rel]{1:N} (i);
+  \draw (v) -- node[rel]{1:N} (n);
+  \draw (n) -- node[rel]{1:0..1} (c);
+  \draw (g) -- node[rel]{1:N} (c);
+  \node[entity] (rg) at (12.2,3.1) {Regiones};
+  \node[entity] (s) at (12.2,1.65) {Servidores};
+  \node[entity] (x) at (12.2,0.15) {Acciones};
+  \draw (rg) -- node[rel]{1:N} (s);
+  \draw (n.south) -- ++(0,-.4) -| node[pos=.55,rel]{1:N} (x.south);
+\end{tikzpicture}
+\caption{Relaciones principales del esquema. Los catálogos de permisos y las tablas de soporte están en el diagrama relacional completo.}
+\end{figure}

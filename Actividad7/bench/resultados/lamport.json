@@ -1,0 +1,64 @@
+{
+  "fecha": "2026-12-01T00:48:47.677Z",
+  "node": "v24.12.0",
+  "plataforma": "darwin-arm64",
+  "resultados": [
+    {
+      "desfaseMax": 0,
+      "mensajes": 3000,
+      "violFisico": 0,
+      "violLamport": 0,
+      "pctFisico": 0,
+      "pctLamport": 0
+    },
+    {
+      "desfaseMax": 10,
+      "mensajes": 3000,
+      "violFisico": 6,
+      "violLamport": 0,
+      "pctFisico": 0.2,
+      "pctLamport": 0
+    },
+    {
+      "desfaseMax": 25,
+      "mensajes": 3000,
+      "violFisico": 121,
+      "violLamport": 0,
+      "pctFisico": 4.03,
+      "pctLamport": 0
+    },
+    {
+      "desfaseMax": 50,
+      "mensajes": 3000,
+      "violFisico": 327,
+      "violLamport": 0,
+      "pctFisico": 10.9,
+      "pctLamport": 0
+    },
+    {
+      "desfaseMax": 100,
+      "mensajes": 3000,
+      "violFisico": 713,
+      "violLamport": 0,
+      "pctFisico": 23.77,
+      "pctLamport": 0
+    },
+    {
+      "desfaseMax": 200,
+      "mensajes": 3000,
+      "violFisico": 1145,
+      "violLamport": 0,
+      "pctFisico": 38.17,
+      "pctLamport": 0
+    },
+    {
+      "desfaseMax": 400,
+      "mensajes": 3000,
+      "violFisico": 1342,
+      "violLamport": 0,
+      "pctFisico": 44.73,
+      "pctLamport": 0
+    }
+  ],
+  "nsPorOperacion": 7.11
+}

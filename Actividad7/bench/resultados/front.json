@@ -1,0 +1,510 @@
+{
+  "fecha": "2026-12-01T00:50:52.100Z",
+  "node": "v24.12.0",
+  "plataforma": "darwin-arm64",
+  "vueltas": 8,
+  "red": {
+    "offline": false,
+    "latency": 40,
+    "downloadThroughput": 1677721.6,
+    "uploadThroughput": 768000
+  },
+  "resultados": [
+    {
+      "variante": "Sin Webpack, sin gzip",
+      "pagina": "/index.html",
+      "peticiones": 9,
+      "kb": 125.7,
+      "load": {
+        "mediana": 175.2,
+        "p95": 229.2,
+        "promedio": 181.575,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 175.2,
+        "p95": 229,
+        "promedio": 181.537,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 156,
+        "p95": 224,
+        "promedio": 164.5,
+        "n": 8
+      },
+      "kbCache": 4,
+      "loadCache": {
+        "mediana": 133.4,
+        "p95": 137.1,
+        "promedio": 132.637,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Sin Webpack, sin gzip",
+      "pagina": "/recorrido.html",
+      "peticiones": 9,
+      "kb": 173.3,
+      "load": {
+        "mediana": 206.1,
+        "p95": 213.6,
+        "promedio": 206.3,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 206.1,
+        "p95": 213.6,
+        "promedio": 206.263,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 164,
+        "p95": 176,
+        "promedio": 164,
+        "n": 8
+      },
+      "kbCache": 3.6,
+      "loadCache": {
+        "mediana": 135.4,
+        "p95": 146.5,
+        "promedio": 136.4,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Sin Webpack, sin gzip",
+      "pagina": "/estadisticas.html",
+      "peticiones": 8,
+      "kb": 123.7,
+      "load": {
+        "mediana": 186.2,
+        "p95": 190,
+        "promedio": 185.713,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 186.1,
+        "p95": 190,
+        "promedio": 185.688,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 164,
+        "p95": 172,
+        "promedio": 122.5,
+        "n": 8
+      },
+      "kbCache": 3.5,
+      "loadCache": {
+        "mediana": 127.3,
+        "p95": 130.6,
+        "promedio": 126.3,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Sin Webpack, sin gzip",
+      "pagina": "/admin/zonas.html",
+      "peticiones": 8,
+      "kb": 134.2,
+      "load": {
+        "mediana": 190.1,
+        "p95": 194.2,
+        "promedio": 189.263,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 190.1,
+        "p95": 194.2,
+        "promedio": 189.263,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 168,
+        "p95": 172,
+        "promedio": 165.5,
+        "n": 8
+      },
+      "kbCache": 3.5,
+      "loadCache": {
+        "mediana": 123.4,
+        "p95": 126.5,
+        "promedio": 123.188,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Sin Webpack, con gzip",
+      "pagina": "/index.html",
+      "peticiones": 9,
+      "kb": 47.6,
+      "load": {
+        "mediana": 141.9,
+        "p95": 144.6,
+        "promedio": 139.2,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 133.1,
+        "p95": 140.7,
+        "promedio": 131.438,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 0,
+        "p95": 0,
+        "promedio": 0,
+        "n": 8
+      },
+      "kbCache": 4,
+      "loadCache": {
+        "mediana": 138.9,
+        "p95": 147.9,
+        "promedio": 138.35,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Sin Webpack, con gzip",
+      "pagina": "/recorrido.html",
+      "peticiones": 9,
+      "kb": 87.8,
+      "load": {
+        "mediana": 149.5,
+        "p95": 160,
+        "promedio": 148.5,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 149.5,
+        "p95": 160,
+        "promedio": 148.487,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 132,
+        "p95": 136,
+        "promedio": 81.5,
+        "n": 8
+      },
+      "kbCache": 3.6,
+      "loadCache": {
+        "mediana": 137.1,
+        "p95": 137.9,
+        "promedio": 135.288,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Sin Webpack, con gzip",
+      "pagina": "/estadisticas.html",
+      "peticiones": 8,
+      "kb": 46.3,
+      "load": {
+        "mediana": 128.5,
+        "p95": 130.1,
+        "promedio": 127.85,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 128.4,
+        "p95": 130.1,
+        "promedio": 127.837,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 0,
+        "p95": 0,
+        "promedio": 0,
+        "n": 8
+      },
+      "kbCache": 3.5,
+      "loadCache": {
+        "mediana": 116.4,
+        "p95": 122.7,
+        "promedio": 115.65,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Sin Webpack, con gzip",
+      "pagina": "/admin/zonas.html",
+      "peticiones": 8,
+      "kb": 49.8,
+      "load": {
+        "mediana": 127.7,
+        "p95": 134.6,
+        "promedio": 128.513,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 127.7,
+        "p95": 134.6,
+        "promedio": 128.475,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 0,
+        "p95": 0,
+        "promedio": 0,
+        "n": 8
+      },
+      "kbCache": 3.5,
+      "loadCache": {
+        "mediana": 113.9,
+        "p95": 118.6,
+        "promedio": 114.25,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Webpack, sin gzip",
+      "pagina": "/index.html",
+      "peticiones": 7,
+      "kb": 116,
+      "load": {
+        "mediana": 170.1,
+        "p95": 172.2,
+        "promedio": 169.6,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 170.1,
+        "p95": 172.2,
+        "promedio": 169.575,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 152,
+        "p95": 160,
+        "promedio": 152.5,
+        "n": 8
+      },
+      "kbCache": 0.5,
+      "loadCache": {
+        "mediana": 63.2,
+        "p95": 64.1,
+        "promedio": 62.65,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Webpack, sin gzip",
+      "pagina": "/recorrido.html",
+      "peticiones": 7,
+      "kb": 164.8,
+      "load": {
+        "mediana": 200.9,
+        "p95": 203,
+        "promedio": 200.188,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 200.9,
+        "p95": 202.9,
+        "promedio": 200.138,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 152,
+        "p95": 156,
+        "promedio": 152.5,
+        "n": 8
+      },
+      "kbCache": 0.5,
+      "loadCache": {
+        "mediana": 68.3,
+        "p95": 69.4,
+        "promedio": 67.363,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Webpack, sin gzip",
+      "pagina": "/estadisticas.html",
+      "peticiones": 6,
+      "kb": 114.6,
+      "load": {
+        "mediana": 167.5,
+        "p95": 170.1,
+        "promedio": 167.288,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 167.5,
+        "p95": 170.1,
+        "promedio": 167.275,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 144,
+        "p95": 144,
+        "promedio": 142.5,
+        "n": 8
+      },
+      "kbCache": 0.5,
+      "loadCache": {
+        "mediana": 68.3,
+        "p95": 69.9,
+        "promedio": 68.225,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Webpack, sin gzip",
+      "pagina": "/admin/zonas.html",
+      "peticiones": 6,
+      "kb": 122.1,
+      "load": {
+        "mediana": 173.7,
+        "p95": 175.7,
+        "promedio": 173.012,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 173.7,
+        "p95": 175.6,
+        "promedio": 173,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 152,
+        "p95": 156,
+        "promedio": 151.5,
+        "n": 8
+      },
+      "kbCache": 0.5,
+      "loadCache": {
+        "mediana": 69.4,
+        "p95": 71,
+        "promedio": 68.688,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Webpack + gzip",
+      "pagina": "/index.html",
+      "peticiones": 7,
+      "kb": 43.3,
+      "load": {
+        "mediana": 126.9,
+        "p95": 128.4,
+        "promedio": 124.963,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 126.9,
+        "p95": 128.4,
+        "promedio": 124.938,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 0,
+        "p95": 0,
+        "promedio": 0,
+        "n": 8
+      },
+      "kbCache": 0.5,
+      "loadCache": {
+        "mediana": 63.7,
+        "p95": 64.8,
+        "promedio": 63.012,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Webpack + gzip",
+      "pagina": "/recorrido.html",
+      "peticiones": 7,
+      "kb": 60,
+      "load": {
+        "mediana": 138.4,
+        "p95": 140.4,
+        "promedio": 136.75,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 138.4,
+        "p95": 140.3,
+        "promedio": 136.7,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 0,
+        "p95": 116,
+        "promedio": 14.5,
+        "n": 8
+      },
+      "kbCache": 0.5,
+      "loadCache": {
+        "mediana": 68.6,
+        "p95": 70.5,
+        "promedio": 68.487,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Webpack + gzip",
+      "pagina": "/estadisticas.html",
+      "peticiones": 6,
+      "kb": 42.5,
+      "load": {
+        "mediana": 123.9,
+        "p95": 124.8,
+        "promedio": 123.4,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 123.8,
+        "p95": 124.8,
+        "promedio": 123.375,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 0,
+        "p95": 0,
+        "promedio": 0,
+        "n": 8
+      },
+      "kbCache": 0.5,
+      "loadCache": {
+        "mediana": 69.7,
+        "p95": 73.2,
+        "promedio": 69.325,
+        "n": 8
+      }
+    },
+    {
+      "variante": "Webpack + gzip",
+      "pagina": "/admin/zonas.html",
+      "peticiones": 6,
+      "kb": 45.3,
+      "load": {
+        "mediana": 126.6,
+        "p95": 129.8,
+        "promedio": 126.038,
+        "n": 8
+      },
+      "dcl": {
+        "mediana": 126.6,
+        "p95": 129.8,
+        "promedio": 126,
+        "n": 8
+      },
+      "fcp": {
+        "mediana": 0,
+        "p95": 0,
+        "promedio": 0,
+        "n": 8
+      },
+      "kbCache": 0.5,
+      "loadCache": {
+        "mediana": 70.2,
+        "p95": 74,
+        "promedio": 70.9,
+        "n": 8
+      }
+    }
+  ]
+}
