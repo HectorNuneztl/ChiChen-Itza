@@ -78,6 +78,32 @@ test('permisos, acceso y ocupación se verifican al mover un avatar', () => {
   assert.deepEqual(a.posicion, { x: 30, y: 40 });
 });
 
+test('la asociación privada con ZonaGeografica solo cambia mediante su método', () => {
+  const europa = new ZonaGeografica('eu', 'Europe/Madrid',
+    [new Servidor({ id: 'eu1', host: 'eu1.local', capacidad: 5, estado: 'ACTIVO' })]);
+  const g = guia([zona('castillo')]);
+  assert.equal(g.zonaGeografica.region, 'mx');
+  g.cambiarZonaGeografica(europa);
+  assert.equal(g.zonaGeografica, europa);
+  assert.throws(() => g.cambiarZonaGeografica('eu'), /ZonaGeografica/);
+  assert.throws(() => { g.zonaGeografica = europa; }, TypeError);
+  assert.equal(Object.hasOwn(g, 'zonaGeografica'), false);
+});
+
+test('la región agrega y quita nodos sin quedarse vacía', () => {
+  const mx = region();
+  const otro = new Servidor({ id: 'mx2', host: 'mx2.local', capacidad: 5, estado: 'ACTIVO' });
+  mx.agregarServidor(otro);
+  assert.deepEqual(mx.servidores.map(s => s.nodo), ['mx1', 'mx2']);
+  assert.throws(() => mx.agregarServidor(otro), /ya pertenece/);
+  mx.servidores.pop();
+  assert.equal(mx.servidores.length, 2);
+  mx.quitarServidor('mx1');
+  assert.throws(() => mx.quitarServidor('mx2'), /conservar un nodo/);
+  assert.throws(() => mx.quitarServidor('xx'), /no pertenece/);
+  assert.throws(() => mx.agregarServidor({ nodo: 'falso' }), /Servidor/);
+});
+
 test('el recorrido exige itinerario ordenado, guía y cupo compatible', () => {
   const z = zona('z');
   const g = guia([z]);

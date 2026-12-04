@@ -9,13 +9,29 @@ En esta actividad convertimos el diseño de la Actividad 6 en un sistema que fun
 
 \begin{table}[H]
 \centering\small
-\caption{Responsabilidades de cada capa (lo que el enunciado llama \emph{tercios}).}
+\caption{Responsabilidades de cada capa (lo que el enunciado llama \emph{tercios}).}\label{tab:capas}
 \begin{tabularx}{\linewidth}{p{3.5cm}Y}
 \toprule
 \textbf{Capa} & \textbf{Operaciones} \\ \midrule
 Presentación & Captura los datos de los formularios y pide confirmación antes de una baja. Consulta la agenda, los avatares, las zonas y las métricas con jQuery. Dibuja el mapa en SVG con el estado, la latencia y la posición de cada participante. Cuando llega un aviso de Socket.IO, pide una instantánea nueva. \\
 Lógica de negocio & Verifica la identidad y aplica las reglas: tipo de cuenta, rol, acceso a zonas, cupo y orden del recorrido. Administra las salas, asigna cada sesión a un nodo y avisa a la sala solo después de confirmar la escritura. \\
 Persistencia & Guarda usuarios, avatares, permisos, zonas, itinerarios, reservas, acciones y calificaciones. Las llaves foráneas evitan referencias rotas y la tabla \cod{reloj} lleva la revisión global de las escrituras. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La Tabla~\ref{tab:entidades} desglosa estas responsabilidades para las entidades que nombra el enunciado.
+
+\begin{table}[H]
+\centering\small
+\caption{Qué hace cada capa con usuarios, avatares, zonas geográficas y recorridos.}\label{tab:entidades}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.5cm}YYY}
+\toprule
+\textbf{Entidad} & \textbf{Presentación} & \textbf{Lógica de negocio} & \textbf{Persistencia} \\ \midrule
+Usuarios (participantes, guías y administradores) & Registro en \emph{unirse.html}, inicio de sesión y ABMC en \emph{admin/participantes.html} con \cod{\$.ajax()}. & Verifica la cookie de sesión, arma \emph{Participante} o \emph{GuiaTurista}, cambia su región con \cod{cambiarZonaGeografica()}, deriva la contraseña con \emph{scrypt} y, en una baja, suspende la cuenta. & Tablas \cod{usuarios}, \cod{participantes}, \cod{guias}, \cod{guia\_zona} y \cod{accesos}; correo \cod{UNIQUE} y llaves foráneas. \\
+Avatares & Paso ``Tu avatar'' del registro, \emph{admin/avatares.html} y círculos con iniciales en el mapa del visor. & \emph{Avatar} con su \emph{Rol}: \cod{puedeAcceder()} compara niveles y \cod{moverA()} revisa permiso y cupo. El dueño no cambia y una baja lo reemplaza para mantener la relación 1:1. & Tabla \cod{avatares} con \cod{usuario UNIQUE}; \cod{roles}, \cod{permisos} y \cod{rol\_permiso}. \\
+Zonas geográficas (regiones y nodos) & \emph{admin/regiones.html} y \emph{admin/servidores.html}; el visor muestra el nodo y la latencia de cada participante. & Asigna a cada sesión un nodo por región, respaldo y capacidad. \cod{agregarServidor()} y \cod{quitarServidor()} impiden dejar una región sin nodos. Cada nodo lleva su reloj de Lamport. & Tablas \cod{regiones} (huso horario validado) y \cod{servidores}, con la columna \cod{respaldo} como llave foránea. \\
+Recorridos & Catálogo y reserva, visor en vivo con chat y estadísticas. & \emph{Recorrido} valida itinerario, cupo y transiciones; las salas de Socket.IO avisan los cambios a quienes están en el recorrido. & Tablas \cod{recorridos}, \cod{itinerario}, \cod{inscripciones}, \cod{acciones}, \cod{calificaciones} y \cod{reloj}. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -102,7 +118,7 @@ Seguimos trabajando sobre el mapa esquemático, sin modelos 3D. Las zonas que ti
 
 \begin{table}[H]
 \centering\small
-\caption{Resultados de ejecución local en macOS con Node.js 24 y MySQL 8.4.11.}
+\caption{Resultados de la primera entrega, ejecutados en macOS con Node.js 24 y MySQL 8.4.11. Los de la segunda entrega están en la Tabla~\ref{tab:pruebas2}.}\label{tab:pruebas1}
 \begin{tabularx}{\linewidth}{p{3.2cm}r r r Y}
 \toprule
 \textbf{Grupo} & \textbf{Total} & \textbf{Éxito} & \textbf{Falla} & \textbf{Cobertura ejecutada} \\ \midrule
@@ -114,6 +130,29 @@ Navegador & 3 & 3 & 0 & Catálogo móvil, administración AJAX, dos clientes y c
 \end{table}
 
 En una de las pruebas reiniciamos el servicio HTTP y comprobamos que el estado final, el índice del recorrido, el chat y la calificación se recuperaban desde MySQL. Después apagamos MySQL con \cod{mysqladmin shutdown} y lo volvimos a iniciar sobre el mismo directorio de datos. Los conteos de reservas, acciones y calificaciones fueron iguales antes y después del reinicio. Las capturas y los registros están en \cod{docs/evidence/}.
+
+\subsection{Evaluación frente al enunciado}
+
+La Tabla~\ref{tab:evaluacion7} compara cada punto del enunciado de la Actividad 7 con lo que implementamos y con la prueba o el documento que lo respalda. La matriz completa está en \cod{docs/trazabilidad.md}.
+
+\begin{table}[H]
+\centering\small
+\caption{Evaluación de la Actividad 7 frente a sus requisitos.}\label{tab:evaluacion7}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm}Y>{\raggedright\arraybackslash}p{3.6cm}l}
+\toprule
+\textbf{Requisito del enunciado} & \textbf{Cómo se cumple} & \textbf{Evidencia} & \textbf{Grado} \\ \midrule
+Arquitectura de dos o más tercios & Tres capas: presentación, lógica de negocio y persistencia. & Figuras~\ref{fig:arq1} y~\ref{fig:arq2}, Tablas~\ref{tab:capas} y~\ref{tab:entidades}. & Cumple \\
+Operaciones de usuarios, avatares y zonas por tercio & Desglose por entidad y capa. & Tabla~\ref{tab:entidades}. & Cumple \\
+Operaciones distribuidas: conexiones, estado y cambios en recorridos & Nodo por región y respaldo, presencia con 8\,s de gracia, salas de Socket.IO, revisión común y relojes de Lamport. & Figuras~\ref{fig:secuencia-uml} y~\ref{fig:lamport}; prueba de dos clientes y de reconexión. & Cumple \\
+Visibilidad de atributos y métodos & Todos los atributos son campos privados (\cod{\#}) y los métodos del UML son públicos. & Anexos B, C y E; prueba unitaria de privacidad. & Cumple \\
+Asociaciones con propiedades privadas y métodos & \cod{\#zonaGeografica} con \cod{cambiarZonaGeografica()}, \cod{\#especialidades} con \cod{cambiarEspecialidades()}, \cod{\#servidores} con \cod{agregarServidor()} y \cod{quitarServidor()}. & Anexo B; pruebas unitarias y de integración de región y nodos. & Cumple \\
+Restricciones de integridad & Dominios, llaves, nulos y cardinalidades en las clases y en el esquema SQL. & Anexos C y D; pruebas de restricciones referenciales. & Cumple \\
+Extensión del reporte & Secciones~\ref{sec:implementacion} y~\ref{sec:mejoras}, con pasos de implementación y anexos de código. & Este documento. & Cumple \\
+Extra: AJAX con jQuery & \cod{\$.ajax()} en catálogo, administración, visor y estadísticas. & Anexo F; pruebas de navegador. & Cumple \\
+Extra: conexión a un SGBD & MySQL 8.4 con InnoDB; el estado sobrevive a reinicios del servicio y de MySQL. & \path{docs/evidence/reinicio-mysql.txt}. & Cumple \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \clearpage
 \subsection{Conclusiones}
@@ -149,8 +188,19 @@ Separar el sistema en tres capas nos permitió convertir los formularios de ejem
 \end{tabularx}
 \end{table}
 
-\subsubsection*{B. Asociación privada GuiaTurista--ZonaArqueologica}
-La colección \cod{\#especialidades} es privada. Solo se puede reemplazar con \cod{cambiarEspecialidades()}, su accesor devuelve una copia y \cod{habilitarZona()} la consulta antes de habilitar una parada.
+\subsubsection*{B. Asociaciones privadas del guía}
+El enunciado pone como ejemplo la asociación entre el guía de turista y la zona geográfica. El guía la hereda de \emph{Participante}: \cod{\#zonaGeografica} es privada, solo tiene accesor de lectura y únicamente cambia con \cod{cambiarZonaGeografica()}, que exige una instancia de \emph{ZonaGeografica}. Cuando el administrador cambia la región de un participante, el servidor arma el objeto con su región anterior y la cambia con ese método antes de guardar.
+{\scriptsize
+\begin{verbatim}
+export class Participante extends Usuario {
+  #reputacion; #idioma; #avatar; #zonaGeografica;
+  // ...
+  get zonaGeografica() { return this.#zonaGeografica; }
+  cambiarZonaGeografica(region) { this.#zonaGeografica = referencia(region, ZonaGeografica); }
+}
+\end{verbatim}
+}
+La asociación con las zonas arqueológicas funciona igual: la colección \cod{\#especialidades} es privada, solo se puede reemplazar con \cod{cambiarEspecialidades()}, su accesor devuelve una copia y \cod{habilitarZona()} la consulta antes de habilitar una parada.
 {\scriptsize
 \begin{verbatim}
 export class GuiaTurista extends Participante {
